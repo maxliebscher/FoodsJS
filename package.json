@@ -8,7 +8,10 @@
     "type": "git",
     "url": "git+https://github.com/maxliebscher/FoodsJS.git"
   },
-  "homepage": "https://github.com/maxliebscher/FoodsJS#readme",
+  "homepage": "https://maxliebscher.github.io/FoodsJS/",
+  "bugs": {
+    "url": "https://github.com/maxliebscher/FoodsJS/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "keywords": [
