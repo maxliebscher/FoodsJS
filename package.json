@@ -1,0 +1,68 @@
+{
+  "name": "foodsjs",
+  "version": "0.2.0",
+  "description": "Procedural food for Three.js on WebGPU and WebGL 2. Cook it, serve it, let it go mouldy. Historic tables from the Ice Age to orbit.",
+  "license": "MIT",
+  "author": "maxliebscher",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxliebscher/FoodsJS.git"
+  },
+  "homepage": "https://github.com/maxliebscher/FoodsJS#readme",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "three",
+    "threejs",
+    "webgpu",
+    "webgl2",
+    "procedural",
+    "food",
+    "history",
+    "tsl"
+  ],
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./plan": {
+      "types": "./src/plan.d.ts",
+      "default": "./src/plan.js"
+    },
+    "./kitchen": {
+      "types": "./src/kitchen.d.ts",
+      "default": "./src/kitchen.js"
+    },
+    "./pantry": {
+      "types": "./src/pantry.d.ts",
+      "default": "./src/pantry.js"
+    }
+  },
+  "files": [
+    "src",
+    "docs/*.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test test/*.test.mjs",
+    "shots": "node tools/shots.mjs",
+    "test:package": "node tools/package-check.mjs",
+    "check": "node tools/check.mjs",
+    "lay": "node tools/lay.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.185.1 <0.188"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "three": "0.185.1",
+    "vite": "8.2.2"
+  }
+}

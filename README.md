@@ -1,0 +1,162 @@
+<h1 align="center">FoodsJS</h1>
+<p align="center">Food from 34,000 years of history for <strong>Three.js</strong> · WebGPU &amp; WebGL&nbsp;2</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/"><img src="docs/media/open-lab.svg" width="328" alt="Open the live lab"></a>
+</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/FoodsJS-Launch.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/launch.jpg">
+    <img src="docs/media/launch.webp" width="100%" alt="Play the trailer with sound. A burger, sushi, a roast turkey and a Black Forest cake land on their tables. A royal feast goes mouldy, then time runs back to the first fire.">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/FoodsJS-Launch.mp4"><strong>Launch trailer · 38 seconds · Sound on</strong></a> ·
+  <a href="promo/FoodsJS-Launch.mp4">MP4</a><br>
+  <a href="#the-long-table">Gallery</a> ·
+  <a href="#cook-it-leave-it">Cooking and spoiling</a> ·
+  <a href="#quick-start">Quick&nbsp;start</a> ·
+  <a href="docs/api.md">API</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
+
+**[Let a royal feast stand](https://maxliebscher.github.io/FoodsJS/?table=court&mode=wait&days=20&climate=summer).** The suckling pig turns first. The gingerbread will still be fine when everything around it has grown fur. Drag the slider back and the table is fresh again.
+
+**[Bake a Roman loaf](https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=215&minutes=5).** Pull the time slider and watch the dough take colour. Keep pulling if you want charcoal.
+
+FoodsJS puts **232 dishes on 41 tables**, from an Ice Age camp to dinner in orbit. Every loaf, fish and grain of rice is generated in code, so there are no models or image files to load. Your application owns the renderer, the camera and the clock.
+
+## The long table
+
+Every picture opens a live scene. Drag to turn the table and click a dish to walk up to it.
+
+### First, fire
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=iceage&dish=firehaunch"><img src="docs/media/iceage.webp" width="49%" alt="A haunch roasted over the fire, sliced on a stone slab"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=egypt"><img src="docs/media/egypt.webp" width="49%" alt="Watermelon, roast duck, cone bread and beer jars on a reed mat by the Nile"></a>
+</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=celts"><img src="docs/media/celts.webp" width="32%" alt="Bean pot, salt ham and honeycomb at a Celtic hearth"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=rome"><img src="docs/media/rome.webp" width="32%" alt="Bread, eggs, oysters and sausages on a Roman table"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=hangzhou&dish=baozi"><img src="docs/media/hangzhou.webp" width="32%" alt="Steamed buns in a bamboo basket on red lacquer"></a>
+</p>
+
+Start at the [camp in 32,000 BC](https://maxliebscher.github.io/FoodsJS/?table=iceage), then compare the [feast on the Nile](https://maxliebscher.github.io/FoodsJS/?table=egypt) with a [symposium in Athens](https://maxliebscher.github.io/FoodsJS/?table=athens). [Babylon](https://maxliebscher.github.io/FoodsJS/?table=babylon) drinks its beer through straws.
+
+### Courts and cities
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=court"><img src="docs/media/court.webp" width="49%" alt="Suckling pig, raised pie and pike at a royal feast in 1450"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=mughal&dish=biryani"><img src="docs/media/mughal.webp" width="49%" alt="Biryani in a copper pot on a flowered Mughal cloth"></a>
+</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=tenochtitlan"><img src="docs/media/tenochtitlan.webp" width="32%" alt="Tamales, guacamole, maize and cacao in Tenochtitlan"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=edo"><img src="docs/media/edo.webp" width="32%" alt="Sushi, soba, tempura and dango in Edo"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=russia"><img src="docs/media/russia.webp" width="32%" alt="Kulebyaka, borscht and blini beside a samovar"></a>
+</p>
+
+Sit down in [Edo](https://maxliebscher.github.io/FoodsJS/?table=edo) and pick up the [nigiri board](https://maxliebscher.github.io/FoodsJS/?table=edo&dish=nigiri). Potatoes stay off medieval tables, and tomatoes reach Naples later than Mexico. The tests compare every dish with the year and region of its table.
+
+### Hunger and plenty
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=swede"><img src="docs/media/swede.webp" width="49%" alt="Turnip stew, dark war bread and a turnip cutlet in 1917"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=diner&dish=applepie"><img src="docs/media/diner.webp" width="49%" alt="Apple pie, ribs and milkshakes in a 1955 diner"></a>
+</p>
+
+The [year without a summer](https://maxliebscher.github.io/FoodsJS/?table=hunger), the [turnip winter](https://maxliebscher.github.io/FoodsJS/?table=swede) and the [rubble years](https://maxliebscher.github.io/FoodsJS/?table=rubble) have their own tables. So does the [party buffet of 1958](https://maxliebscher.github.io/FoodsJS/?table=miracle), with a cheese hedgehog.
+
+### Home cooking, everywhere
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=ethiopia"><img src="docs/media/ethiopia.webp" width="32%" alt="Injera with stews, honey wine and a coffee pot in Ethiopia"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=marrakesh"><img src="docs/media/marrakesh.webp" width="32%" alt="Tagine, couscous and mint tea in Marrakesh"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=polynesia"><img src="docs/media/polynesia.webp" width="32%" alt="Fish in leaves, breadfruit and coconuts in Polynesia"></a>
+</p>
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=pfalz"><img src="docs/media/pfalz.webp" width="32%" alt="Saumagen, onion tart and Dampfnudeln in the Palatinate"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=nightmarket"><img src="docs/media/nightmarket.webp" width="32%" alt="Satay, banh mi, pho and tropical fruit at a night market"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=sweets&dish=blackforest"><img src="docs/media/blackforest.webp" width="32%" alt="A Black Forest cake with one slice lifted out"></a>
+</p>
+
+More places to sit: [Cuzco](https://maxliebscher.github.io/FoodsJS/?table=cuzco), a [ship of the line](https://maxliebscher.github.io/FoodsJS/?table=ship), [Topkapı](https://maxliebscher.github.io/FoodsJS/?table=topkapi), [Korea](https://maxliebscher.github.io/FoodsJS/?table=korea), [Saxony](https://maxliebscher.github.io/FoodsJS/?table=saxony), the [Arctic](https://maxliebscher.github.io/FoodsJS/?table=arctic), [Rio](https://maxliebscher.github.io/FoodsJS/?table=rio), the [pampas](https://maxliebscher.github.io/FoodsJS/?table=pampas), [Kerala](https://maxliebscher.github.io/FoodsJS/?table=kerala), [Beirut](https://maxliebscher.github.io/FoodsJS/?table=beirut), [West Africa](https://maxliebscher.github.io/FoodsJS/?table=westafrica), [street food today](https://maxliebscher.github.io/FoodsJS/?table=street) and the [space station](https://maxliebscher.github.io/FoodsJS/?table=orbit).
+
+## Cook it, leave it
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=215&minutes=0"><img src="docs/media/bread-0.webp" width="32%" alt="Raw dough, scored into eight wedges"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=215&minutes=55"><img src="docs/media/bread-1.webp" width="32%" alt="The same loaf baked brown"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=300&minutes=130"><img src="docs/media/bread-2.webp" width="32%" alt="The same loaf burnt black"></a>
+</p>
+
+`cook()` turns method, temperature and minutes into core temperature, doneness and crust. Dough rises, boiled food never browns, and thick pieces take longer than thin ones.
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=court&dish=applebowl"><img src="docs/media/fruit-0.webp" width="32%" alt="A bowl of fresh apples and pears"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=court&dish=applebowl&mode=wait&climate=summer&days=4"><img src="docs/media/fruit-1.webp" width="32%" alt="The fruit after four summer days"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=court&dish=applebowl&mode=wait&climate=summer&days=20"><img src="docs/media/fruit-2.webp" width="32%" alt="The fruit after twenty days, covered in mould"></a>
+</p>
+
+`age()` turns days, temperature and humidity into wilting, rot and mould. Berries go before apples. Rusk and honey outlast everybody. Time is absolute, so you can scrub backwards.
+
+**This is a model of appearance.** Do not use it to decide whether real food is cooked or safe to eat.
+
+## Quick start
+
+The package is not on npm yet. From a checkout:
+
+```sh
+npm install
+npm run dev
+```
+
+In your own scene:
+
+```js
+import { createPantry, buildFood, planFood } from 'foodsjs'
+
+const pantry = createPantry()                       // one per renderer, shared by all dishes
+pantry.setSun(sun.position, sun.color)              // light passing through jelly, fat and leaves
+
+const cake = buildFood(planFood('gugelhupf', { seed: 7, left: .6 }), { pantry })
+scene.add(cake.group)                               // metres, resting on y = 0
+
+cake.cook({ method: 'bake', temp: 180, minutes: 50 })
+cake.age({ days: 9, temp: 20, humidity: .9, covered: true })
+renderer.render(scene, camera)                      // your loop, or a single frame
+```
+
+Your application owns the renderer, camera and clock. FoodsJS starts no loop. The smallest complete page is [examples/minimal.js](examples/minimal.js), the full interface is in [docs/api.md](docs/api.md).
+
+## Cost
+
+All food shares one material, and a dish is **one draw call**, or two if it contains glass. Cooking and spoiling write a few numbers into a small texture. No geometry is rebuilt.
+
+Measured on 22 December 2026 in Chromium, 1500 × 950 at DPR 1, on an NVIDIA GeForce RTX 3080 Laptop GPU. The set around the table is included, the shadow map is only redrawn when something changes:
+
+| Table | Draws | Triangles | Frame, WebGL 2 (median / p95) | Frame, WebGPU (median / p95) |
+|---|---:|---:|---:|---:|
+| Palatinate | 17 | 238,000 | 2.8 / 3.0 ms | 2.8 / 2.9 ms |
+| Court | 16 | 298,000 | 2.8 / 3.0 ms | 2.8 / 3.0 ms |
+| Edo | 11 | 325,000 | 2.8 / 3.5 ms | 2.8 / 3.0 ms |
+| Mughal court | 12 | 257,000 | 2.8 / 4.6 ms | 2.8 / 3.2 ms |
+
+2.8 ms is the refresh interval of that display, so the real cost is at or below it. Integrated graphics and phones have not been measured. Building a complete table with its set took 1 to 1.4 seconds.
+
+The showcase draws only when something changes, at most 30 times a second, and stops completely when idle.
+
+## The lab
+
+**Prepare** and **Let it stand** open the time slider and **Space** plays it. The region menu narrows the timeline. Arrow keys change the table, **Esc** returns to the whole table and **H** hides the controls. The address always holds the current view. The interface speaks English and German. Add `&gpu` for native WebGPU.
+
+The trailer is filmed in the same lab. `node tools/trailer.mjs` renders it again, including the soundtrack, which is synthesized in [tools/score.mjs](tools/score.mjs).
+
+## Licence
+
+[MIT](LICENSE)

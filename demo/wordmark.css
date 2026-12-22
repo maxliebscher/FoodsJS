@@ -1,0 +1,37 @@
+/* The FoodsJS wordmark, see wordmark.js. Everything that moves is a box of its own with transform and opacity,
+   so it keeps cooking while the page is busy. */
+.fjs { display: inline-block; position: relative; width: 3.7em; height: .78em; line-height: 0; font-style: normal; --ink: var(--cream, #f3e9d8) }
+.fjs svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--ink) }
+.fjs .hot { fill: var(--hot, #e9a23b) }
+.fjs i { position: absolute; display: block }
+.fjs .o { top: .237em; width: .535em; height: .535em }
+.fjs .pan { left: .57em } .fjs .pot { left: 1.132em }
+.fjs .food { inset: 0; opacity: var(--food, 1) }
+.fjs .food::before { content: ""; position: absolute; inset: 6% 12%; border-radius: 50%; background: var(--well, transparent) }
+.fjs .mould { opacity: 0 }
+.fjs .hole, .fjs .gap { fill: var(--ground, #14100d) }
+.fjs .cut, .fjs .shine { fill: none; stroke: var(--ground, #14100d); stroke-width: 1.9; stroke-linecap: round }
+.fjs .raw { fill: none; stroke: var(--ink); stroke-width: 1.3 }
+.fjs .pan .raw { opacity: calc(.75 - var(--p, 1)) }
+.fjs .ears { fill: none; stroke: var(--ink); stroke-width: 6 }
+.fjs .level { opacity: .4 }
+/* Cooking: the white sets, the pieces come up one by one. */
+.fjs .egg { opacity: clamp(0, var(--p, 1) * 1.7 - .45, 1); animation: sizzle .9s ease-in-out infinite alternate }
+.fjs .lace { animation: lace .55s ease-in-out infinite alternate }
+.fjs .yolk { opacity: clamp(0, var(--p, 1) * 2.4 - .5, 1); transform-origin: 55% 46%; animation: yolk 1.9s ease-in-out infinite alternate }
+.fjs .bit { transform-origin: 50% 50%; animation: bob 3.4s ease-in-out infinite alternate }
+.fjs .one { opacity: clamp(0, var(--p, 1) * 5 - 1.3, 1) }
+.fjs .two { opacity: clamp(0, var(--p, 1) * 5 - 2.3, 1); animation-duration: 2.9s; animation-delay: -1.3s }
+.fjs .three { opacity: clamp(0, var(--p, 1) * 5 - 3.3, 1); animation-duration: 4.1s; animation-delay: -2.2s }
+.fjs .b { box-sizing: border-box; border: .007em solid var(--ink); border-radius: 50%; animation: pop 2s linear infinite }
+.fjs .steam { left: 0; right: 0; bottom: 104%; height: .42em; overflow: hidden; opacity: calc(var(--p, 1) * .6); mask-image: linear-gradient(#0000, #000 60%, #0000) }
+.fjs .steam svg { inset: 0 0 auto; height: 200%; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; animation: rise 3.4s linear infinite }
+.fjs .egg, .fjs .yolk, .fjs .raw, .fjs .bit, .fjs .steam { transition: opacity .45s }
+@keyframes sizzle { from { transform: scale(1.012, .985) rotate(-.5deg) } to { transform: scale(.988, 1.014) rotate(.5deg) } }
+@keyframes lace { from { transform: rotate(1.6deg) scale(.985, 1.01) } to { transform: rotate(-1.6deg) scale(1.012, .985) } }
+@keyframes yolk { from { transform: translate(-.4%, .3%) scale(1.02) } to { transform: translate(.5%, -.4%) scale(.98) } }
+@keyframes bob { from { transform: translate(-1.4%, 1%) rotate(-4deg) } to { transform: translate(1.4%, -1.2%) rotate(4deg) } }
+@keyframes pop { 0% { transform: scale(0); opacity: 0 } 15% { opacity: .95 } 72% { transform: scale(1); opacity: .95 } 86%, to { transform: scale(1.35); opacity: 0 } }
+@keyframes rise { to { transform: translateY(-50%) } }
+.fjs.sought * { transition: none }
+@media (prefers-reduced-motion: reduce) { .fjs *, .fjs .steam svg { animation: none; transition: none } }

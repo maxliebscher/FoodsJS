@@ -1,0 +1,55 @@
+:root { --ink: #f3e9d8; --dim: #b8a88f; --line: #ffffff24; --hot: #e9a23b; --dock: #17110dee; font: 14px/1.35 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #14100d }
+* { box-sizing: border-box }
+body { margin: 0; height: 100dvh; overflow: hidden }
+[hidden] { display: none !important }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab }
+#stage:active { cursor: grabbing }
+#dock { position: fixed; inset: auto 0 0; background: var(--dock); border-top: 1px solid var(--line) }
+.clean #dock { display: none }
+button, select, input { font: inherit; color: inherit }
+button { background: none; border: 1px solid transparent; padding: 6px 10px; cursor: pointer; border-radius: 4px; white-space: nowrap }
+button:hover { background: #ffffff14 }
+button:disabled { opacity: .35; cursor: default; background: none }
+button[aria-pressed=true] { border-color: var(--hot); color: #ffdca0 }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px }
+.story { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(330px, 1.5fr) auto; gap: 10px 28px; align-items: center; padding: 12px 18px 10px; min-height: 92px }
+h1 { font: 400 23px/1.15 Georgia, "Times New Roman", serif; margin: 0; text-wrap: balance }
+.name p { margin: 4px 0 0; color: var(--dim) }
+.work { display: grid; gap: 8px }
+.modes, .fields, .tools, .run { display: flex; gap: 6px; align-items: center; flex-wrap: wrap }
+.fields { gap: 18px }
+.fields:not(:has(.field:not([hidden]))) { display: none }
+.field { display: flex; gap: 8px; align-items: center; color: var(--dim) }
+.field output { color: var(--ink); min-width: 52px; font-variant-numeric: tabular-nums }
+.field input { width: 110px }
+.run { flex-wrap: nowrap }
+.run input { flex: 1; min-width: 80px }
+.run output { min-width: 126px; font-variant-numeric: tabular-nums }
+input[type=range] { accent-color: var(--hot); height: 22px }
+select, input[type=search] { background: #2a201a; border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px }
+input[type=search] { width: 150px }
+.play { width: 34px; height: 30px; display: grid; place-items: center; border-color: var(--line); padding: 0 }
+.play::before { content: ""; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--ink) }
+.play.on::before { border: 0; width: 10px; height: 13px; border-inline: 3.5px solid var(--ink) }
+.tools { justify-content: flex-end; max-width: 400px }
+.years { display: flex; align-items: stretch; border-top: 1px solid var(--line) }
+.brand { font: 400 20px Georgia, serif; color: var(--ink); text-decoration: none; padding: 0 20px 0 18px; display: grid; place-content: center; grid-auto-flow: column; border-right: 1px solid var(--line) }
+.brand em { color: var(--hot); font-style: normal }
+.region { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; padding: 0 12px }
+.region option { background: #2a201a }
+.line { mask-image: linear-gradient(90deg, #0000, #000 var(--l, 0px), #000 calc(100% - var(--r, 0px)), #0000); display: flex; overflow-x: auto; flex: 1; scrollbar-width: none }
+.line button { display: grid; text-align: left; border: 0; border-radius: 0; padding: 9px 15px 11px; position: relative; color: var(--dim); flex: none }
+.line b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink) }
+.line span { font-size: 12px }
+.line button[aria-current=true] { background: #ffffff12; color: var(--ink) }
+.line button[aria-current=true]::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--hot) }
+.line button:focus-visible { outline-offset: -3px }
+#boot, #error { position: fixed; inset: 0; display: grid; place-content: center; background: #14100d; font: 400 30px Georgia, serif; text-align: center; padding: 20px }
+#error { font: inherit }
+@media (max-width: 1080px) { .story { grid-template-columns: 1fr 1.3fr } .tools { grid-column: 1 / -1; justify-content: flex-start; max-width: none } }
+@media (max-width: 680px) {
+  .story { grid-template-columns: 1fr; gap: 8px; padding: 10px 12px 8px; min-height: 0 }
+  h1 { font-size: 19px } .name p { font-size: 12px; margin-top: 2px }
+  .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .tools > * { flex: none }
+  .fields { gap: 8px 16px } .brand { padding: 0 12px; font-size: 17px } .region { max-width: 104px; padding: 0 6px } button { min-height: 36px }
+}
