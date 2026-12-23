@@ -145,7 +145,7 @@ export default function antiquity(D) {
     for (const [x, z, k] of [[-.072, -.03, 1], [-.012, -.05, 1.08], [.05, -.04, .97]]) m.piece('bread', 'bread', () => m.at([x, b.y, z], { s: k, rz: m.r.range(-.03, .03) }, loaf))
     m.piece('bread', 'bread', () => m.at([.05, b.y + .0305, .006], { ry: Math.PI + .3, rx: -Math.PI / 2 - .31, s: .95 }, () => {
       m.lathe(prof, { ...look(3), seg: 60, steps: 5, a0: Math.PI, a1: TAU }); const C = curve(prof.slice(1), 40)
-      m.sheet({ nu: 40, nv: 40, wrap: false, skin: 'crumb', heat: .1, tint: (u, v, p) => Math.abs(u * 2 - 1) > .9 || v > .95 || v < .025 ? 0x9a5e2c : blend(0xd8a868, 0xe8c48c, .5 + .8 * noise(p[0] * 60, p[1] * 60, 2)), f: (u, v) => { const [r, y] = C[Math.round(v * 40)]; return [(u * 2 - 1) * r, y, .0012 * noise(u * r * 260, y * 130, 6)] } }) }))
+      m.sheet({ nu: 40, nv: 40, wrap: false, skin: 'crumb', ...P.crumb((u, v, p) => blend(0xd8a868, 0xe8c48c, .5 + .8 * noise(p[0] * 60, p[1] * 60, 2)), (u, v) => Math.max(Math.abs(u * 2 - 1), v, 1 - v * 3), 0x9a5e2c), f: (u, v) => { const [r, y] = C[Math.round(v * 40)]; return [(u * 2 - 1) * r, y, .0012 * noise(u * r * 260, y * 130, 6)] } }) }))
     m.piece('bread', 'bread', () => m.at([.004, b.y + .0312, .052], { rz: Math.PI / 2 - .235, ry: .22 }, loaf))
   }, { size: .13 })
   dish('nilebeer', 'Ägyptisches Bier', 'Egyptian beer', 'drink', -1500, m => {

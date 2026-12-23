@@ -3,12 +3,13 @@
 //   alt/altAmt     second colour that drifts through the first
 //   speck/speckAmt pores, seeds or bubbles. pit > 0 sinks them, pit < 0 raises them
 //   raw/rawAmt     look before cooking
+//   airy           irregular pores of many sizes, open where heat is low and tight towards the crust
 //   scale          noise tiles per metre, dots = the same for specks
 //   trans          light that travels through the surface
 //   mould, wilt, char, rot   how strongly time and heat act on it
 const base = {
   alt: 0xffffff, altAmt: 0, speck: 0x000000, speckAmt: 0, raw: 0xffffff, rawAmt: 0, rot: 0x4a3418,
-  rough: .6, metal: 0, bump: .25, scale: 45, dots: 90, trans: 0, pit: 0,
+  rough: .6, metal: 0, bump: .25, scale: 45, dots: 90, trans: 0, pit: 0, airy: 0,
   mould: 1, wilt: 1, char: 1, powder: 0
 }
 const ware = { mould: 0, wilt: 0, char: 0 }
@@ -16,8 +17,10 @@ const rows = {
   // Baking
   crust:   { alt: 0x7a3f16, altAmt: .62, speck: 0xe9c790, speckAmt: .12, raw: 0xeeddb9, rawAmt: .92, rough: .62, bump: .42, scale: 26, dots: 70, wilt: .12 },
   darkcrust:{ alt: 0x2c170b, altAmt: .6, speck: 0xb99263, speckAmt: .16, raw: 0xb79b74, rawAmt: .9, rough: .74, bump: .6, scale: 30, dots: 60, wilt: .1 },
-  crumb:   { alt: 0xffffff, altAmt: .1, speck: 0x9c7443, speckAmt: .5, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .22, scale: 60, dots: 62, pit: 1.1, trans: .16, wilt: .15 },
-  ryecrumb:{ alt: 0x5b3a20, altAmt: .3, speck: 0x3b2311, speckAmt: .4, raw: 0xa98a63, rawAmt: .4, rough: .95, bump: .35, scale: 80, dots: 95, pit: .9, trans: .05, wilt: .15 },
+  crumb:   { alt: 0xffffff, altAmt: .1, speck: 0x8a5a2c, speckAmt: .46, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .3, scale: 47, dots: 83, pit: 1.1, airy: 1, trans: .16, wilt: .15 },
+  ryecrumb:{ alt: 0x5b3a20, altAmt: .3, speck: 0x3b2311, speckAmt: .4, raw: 0xa98a63, rawAmt: .4, rough: .95, bump: .4, scale: 71, dots: 97, pit: .9, airy: .55, trans: .05, wilt: .15 },
+  // Even bubbles and grains: injera, morels, ship's biscuit, falafel.
+  eyed:    { alt: 0xffffff, altAmt: .1, speck: 0x9c7443, speckAmt: .5, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .22, scale: 60, dots: 62, pit: 1.1, trans: .16, wilt: .15 },
   sponge:  { alt: 0xffffff, altAmt: .08, speck: 0x8a5a22, speckAmt: .4, raw: 0xf5e2b2, rawAmt: .5, rough: .93, bump: .2, scale: 80, dots: 130, pit: .7, trans: .16, wilt: .2 },
   pastry:  { alt: 0xb8752c, altAmt: .55, raw: 0xf3e3bf, rawAmt: .9, rough: .5, bump: .3, scale: 34, wilt: .1 },
   flaky:   { alt: 0x8f4c17, altAmt: .7, speck: 0xf5d79c, speckAmt: .15, raw: 0xf4e4c1, rawAmt: .9, rough: .48, bump: .75, scale: 60, wilt: .1 },
