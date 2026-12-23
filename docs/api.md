@@ -47,7 +47,7 @@ One draw for all sources. Add `mesh` to the scene and set `time` in seconds your
 
 ## Tables
 
-`tables` holds the 42 menus: `id`, `year`, `region`, names in `de` and `en`, and `items` as `[kind, x, z, turn, left, y]` in metres and radians. `y` lifts food that hangs. Rooms and table tops belong to the showcase, not to the package.
+`tables` holds the 46 menus: `id`, `year`, `region`, names in `de` and `en`, and `items` as `[kind, x, z, turn, left, y]` in metres and radians. `y` lifts food that hangs. Rooms and table tops belong to the showcase, not to the package.
 
 TypeScript declarations are included.
 

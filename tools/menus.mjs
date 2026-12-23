@@ -27,6 +27,10 @@ export const menus = [
   at('diner', 'americas', 1955, 'Diner an der Route 66', 'Route 66 diner', look('counter', 'diner', 0xfff2dc, 0xa8c4cc, 3.7), 'bbqribs hotdog pancakes applepie donuts milkshake milkshake'),
   at('beirut', 'orient', 1960, 'Mezze in Beirut', 'Mezze in Beirut', look('cement', 'corniche', 0xfff0d2, 0xa4c2dc, 3.9), 'hummus falafel tabbouleh pita olives turkishcoffee turkishcoffee'),
   at('westafrica', 'africa', 1965, 'Hoffest in Westafrika', 'West African courtyard', look('wax', 'painted', 0xffe8bc, 0x98b8c8, 3.9), 'thieboudienne jollof fufu suya akara plantains bissap bissap'),
+  at('breads', 'orient', 1935, 'Festbrote und Brote der Welt', 'Festive breads and breads of the world', look('cement', 'light', 0xffeccc, 0xa0b6cc, 3.8), 'hefezopf challah easterpinza hotcrossbun bagel simit pide barbari lavash shotis bolillo concha shokupan melonpan'),
+  at('loaves', 'europe', 1978, 'Das Brotregal', 'The loaves', look('planks', 'kitchen', 0xffead0, 0xc0c8d0, 4.1), 'ryemix tinloaf seedloaf pumpernickel sourdough woodfired toastloaf wreathloaf crispbread sodabread'),
+  at('boulangerie', 'europe', 1984, 'Brote aus Frankreich und Italien', 'Breads of France and Italy', look('marble', 'light', 0xfff0d6, 0xa4b8cc, 3.8), 'baguetteloaf ficelle epi fougasse brioche ciabatta focaccia grissini panettone'),
+  at('bakery', 'europe', 1990, 'Morgens beim Bäcker', 'Morning at the bakery', look('light', 'kitchen', 0xffecca, 0x9cb0c6, 3.8), 'pretzel lyestick lyebaguette lyeroll lyeknot kaiserroll poppyroll cutroll doubleroll sesameroll pumpkinroll ryeroll milkroll hornroll'),
   at('orbit', 'edge', 2001, 'Abendessen im Orbit', 'Dinner in orbit', look('white', 'station', 0xf4f8ff, 0xa4b8cc, 3.2), 'spacepouches spacetortilla spacefruit spacedrink'),
   at('nightmarket', 'asia', 2005, 'Nachtmarkt in Südostasien', 'Southeast Asian night market', look('steel', 'lanterns', 0xffc88a, 0x5f6c98, 3.7), 'pho padthai nasigoreng banhmi satay springrolls tropicalfruit')
 ]
