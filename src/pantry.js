@@ -89,6 +89,8 @@ export function createPantry({ capacity = 1024 } = {}) {
   const pale = ramp(.96, .99, alt.r.min(alt.g).min(alt.b))
   col = mix(col, mix(linear(alt.rgb).mul(.6).add(col.mul(.4)), col.mul(1.5).add(.015), pale), alt.w.mul(ramp(.36, .7, drift)))
   col = col.mul(c2.a.sub(.5).mul(.34).mul(near2).mul(lively).add(1))
+  // Baked dough is cream, not white: flour and light passing through it warm the crumb.
+  col = col.mul(mix(vec3(1), vec3(1.32, 1.15, 1.04), airy))
   // Many small pores of uneven size. A few large ones open up away from the crust.
   const tight = ramp(.1, .4, heat), ragged = c2.a.sub(.5).mul(.2).add(c1.a.sub(.5).mul(.16))
   const small = speck.w.mul(mix(float(1), c1.a.mul(1.5).add(.2).mul(tight.mul(-.22).add(1)), isAiry))
@@ -98,9 +100,9 @@ export function createPantry({ capacity = 1024 } = {}) {
   const dot0 = ramp(small, small.mul(.55), w.a.add(ragged.mul(.6).mul(isAiry))).mul(speck.w.greaterThan(.001).select(float(1), float(0)))
   // Beyond the pixel limit the specks become their average instead of noise.
   const dotFar = speck.w.mul(speck.w).mul(.6)
-  col = mix(col, linear(speck.rgb).mul(.62).add(col.mul(.38)), mix(dotFar, dot0, nearW).mul(.85))
+  col = mix(col, linear(speck.rgb).mul(.62).add(col.mul(.38)), mix(dotFar, dot0, nearW).mul(mix(float(.85), float(.66), airy)))
   // Light gets lost in a deep pore and catches on its lip.
-  col = mix(col, linear(speck.rgb).mul(.6).add(col.mul(.32)), hole.mul(ramp(large, large.mul(.2), cave).mul(.5).add(.42)))
+  col = mix(col, linear(speck.rgb).mul(.5).add(col.mul(.42)), hole.mul(ramp(large, large.mul(.2), cave).mul(.5).add(.3)))
   col = col.mul(ramp(large.mul(1.5), large, cave).mul(hole.oneMinus()).mul(ramp(.03, .1, large)).mul(nearH).mul(.14).add(1))
 
   // Cooking: raw colour, then what is painted, then sugar and protein brown, then carbon.
