@@ -75,7 +75,7 @@ export default D => {
     m.item('bread', 'bread', () => {
       m.sheet({ nu: 110, nv: Math.round(96 * end) + 6, flip: true, skin: 'darkcrust', heat: (u, v, p) => clamp(p[1] / H * 1.1), f: (u, v) => at(v * end, u * TAU),
         tint: (u, v, p) => { const d = Math.hypot(p[0], p[2]), up = smooth(.02, .06, p[1]), ring = smooth(-.15, .75, Math.sin(d * 410 + .8 * noise(p[0] * 20, p[2] * 20, s))), flour = up * clamp(ring * .75 + noise(p[0] * 26 + s, p[2] * 26, 2) * .7), cr = crack(p[0], p[2]) * up; return blend(blend(blend(0xa8713a, 0x7a4720, clamp(.4 + noise(p[0] * 15, p[2] * 15, s))), 0xefe4cc, flour * .7), 0xd6a868, cr * .85) } })
-      if (open) { const face = at(end, 0)[0], cy = H * .42; m.sheet({ nu: 96, nv: 26, flip: true, skin: 'crumb', heat: .1, f: (u, v) => { const p = at(end, u * TAU), k = 1 - v; return [face + (p[0] - face) * k + .0012 * (1 - k * k), mix(cy, p[1], k), p[2] * k] }, tint: (u, v, p) => v < .05 ? 0x6b3d1b : blend(shade(0xe8d0a4, 1 + .1 * noise(p[1] * 60, p[2] * 60, s)), 0xa87a48, smooth(.16, .05, v) * .7) }) }
+      if (open) { const face = at(end, 0)[0], cy = H * .42; m.sheet({ nu: 96, nv: 30, flip: true, skin: 'crumb', ...P.crumb((u, v, p) => shade(0xf2e2c4, 1 + .07 * noise(p[1] * 60, p[2] * 60, s)), (u, v) => 1 - v, 0x7a4a22), f: (u, v) => { const p = at(end, u * TAU), k = 1 - v; return [face + (p[0] - face) * k + .0012 * (1 - k * k), mix(cy, p[1], k), p[2] * k] } }) }
     })
   }, { size: .15 })
   dish('onionbraid', 'Zwiebelzopf, liegend', 'Onion braid', 'store', -2000, m => {

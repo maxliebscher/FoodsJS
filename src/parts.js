@@ -4,6 +4,13 @@ import { TAU, blend, clamp, mix, noise, shade, smooth } from './math.js'
 // `left` below 1 cuts something open and shows what is inside.
 const sgn = (x, e) => Math.sign(x) * Math.abs(x) ** e
 
+/** Cut bread: heat and colour run from the middle, e = 0, out to the crust, e = 1. */
+export const crumb = (tint, at, rim = 0xa9743c) => ({
+  heat: (u, v) => .04 + .5 * smooth(.62, 1, at(u, v)),
+  tint: (u, v, p) => { const e = at(u, v); return blend(typeof tint === 'function' ? tint(u, v, p) : tint, rim, .3 * smooth(.5, .94, e) + .85 * smooth(.93, .985, e)) }
+})
+const baked = (o, at, rim) => /crumb/.test(o.skin ?? 'crumb') && o.heat === undefined ? crumb(o.tint ?? 0xe9d3a4, at, rim) : {}
+
 /** Long bodies with an optional cut at the +X end: loaves, roasts, sausages, Stollen. */
 export function long(m, { len = .28, wid = .13, h = .09, left = 1, end = .55, flat = .3, skin = 'crust', tint = 0xb06c2c, cut = {}, warp = .05, score = 0, scores = 5, slant = .5, seg = 40, rim, heat } = {}) {
   const s = m.r() * 90, L = len / 2
@@ -20,6 +27,7 @@ export function long(m, { len = .28, wid = .13, h = .09, left = 1, end = .55, fl
   m.sheet({ nu: seg, nv: Math.round(44 * stop) + 6, skin, tint, flip: true, heat: heat ?? ((u, v, p) => clamp(p[1] / h * 1.1)), f: (u, v) => P(open ? v * stop : v, u * TAU) })
   if (open) {
     const face = P(stop, 0)[0], cy = h * .5 * (1 - flat)
+    cut = { ...cut, ...baked(cut, (u, v) => 1 - v, typeof rim === 'number' ? rim : typeof tint === 'number' ? tint : undefined) }
     m.sheet({ nu: 56, nv: 20, skin: 'crumb', heat: .1, flip: true, ...cut, f: (u, v) => { const p = P(stop, u * TAU), k = 1 - v; return [face + .0012 * (1 - k * k), mix(cy, p[1], k), p[2] * k] },
       tint: (u, v, p) => { const c = cut.tint ?? 0xe9d3a4, t = typeof c === 'function' ? c(u, v, p) : c; return v < .09 && rim !== false ? blend(rim ?? tint, t, v / .09 * .6) : t } })
   }
@@ -28,7 +36,8 @@ export function long(m, { len = .28, wid = .13, h = .09, left = 1, end = .55, fl
 /** Slice cut from `long`, lying flat. Lean it with m.at. */
 export function slice(m, { wid = .12, h = .085, thick = .01, face = { skin: 'crumb', tint: 0xe9d3a4 }, rim = { skin: 'crust', tint: 0x9d5d24 }, flat = .3, wave = 0 } = {}) {
   const O = t => { const a = t * TAU, q = Math.sin(a), c = Math.cos(a); let y = q * h / 2; const floor = -h / 2 * (1 - flat); if (y < floor) y = floor + (y - floor) * .1; return [c * wid / 2 * (1 + .03 * noise(c + thick * 99, q, 2)), y] }
-  m.puck({ outline: O, h: thick, bevel: .18, top: { heat: .1, ...face }, side: { heat: .6, ...rim }, bottom: { heat: .1, ...face }, rough: .0006, bend: wave, seg: 60, inner: 16 })
+  const top = { heat: .1, ...face, ...baked(face, (u, v) => v, typeof rim.tint === 'number' ? rim.tint : undefined) }
+  m.puck({ outline: O, h: thick, bevel: .18, top, side: { heat: .6, ...rim }, bottom: { ...top, ...baked(face, (u, v) => 1 - v, typeof rim.tint === 'number' ? rim.tint : undefined) }, rough: .0006, bend: wave, seg: 60, inner: 16 })
 }
 export const bun = (m, { r = .042, h = .042, tint = 0xc98740, skin = 'crust', cut = true, dust } = {}) => {
   m.at([0, h * .42, 0], () => m.ball([r * 1.12, h * .6, r * .88], { skin, warp: .05, foot: .32, seg: 34, heat: (u, v, p) => clamp(.5 + p[1] / h), tint: (u, v, p) => cut && Math.abs(p[2]) < r * .13 && p[1] > 0 ? blend(tint, 0xf0d6a0, .75 * (1 - Math.abs(p[2]) / (r * .13))) : tint,

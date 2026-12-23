@@ -20,7 +20,7 @@ function skinTable() {
     const s = skins[name]
     data.set([
       ...rgb(s.alt), s.altAmt, ...rgb(s.speck), s.speckAmt, ...rgb(s.raw), s.rawAmt, ...rgb(s.rot), s.powder,
-      s.rough, s.metal, s.bump, s.scale, s.dots, s.trans, s.pit, 0, s.mould, s.wilt, s.char, 0
+      s.rough, s.metal, s.bump, s.scale, s.dots, s.trans, s.pit, s.airy, s.mould, s.wilt, s.char, 0
     ], row * W * 4)
   })
   return floats(data, W, skinNames.length)
@@ -73,7 +73,12 @@ export function createPantry({ capacity = 1024 } = {}) {
   const cook = s0.x, brown = s0.y, mould = s0.z.mul(time.x), wilt = s0.w.mul(time.y), wet = s2.y, dust = s2.z, decay = s2.w.mul(time.x)
 
   const foot = length(fwidth(q))
-  const c1 = texture3D(cloud, q.mul(phys.w)), c2 = texture3D(cloud, q.mul(phys.w.mul(3.7)).add(.31)), w = texture3D(cells, q.mul(more.x))
+  const c1 = texture3D(cloud, q.mul(phys.w)), c2 = texture3D(cloud, q.mul(phys.w.mul(3.7)).add(.31)), broad = texture3D(cloud, q.mul(9).add(.17))
+  // Crumb looks up its pores on turned, stretched and bent axes, so the tiling volume never lines up into rows.
+  const airy = more.w, isAiry = airy.greaterThan(.001).select(float(1), float(0)), sag = broad.rgb.sub(.5)
+  const A = vec3(.36, .48, -.8), B = vec3(-.8, .6, 0), C = vec3(.48, .64, .6), qs = q.mul(vec3(1, 1, .74))
+  const w = texture3D(cells, mix(q.mul(more.x), vec3(dot(qs, A), dot(qs, B), dot(qs, C)).mul(more.x).add(sag.mul(.42)), isAiry))
+  const holes = texture3D(cells, vec3(dot(qs, B), dot(qs, C), dot(qs, A)).mul(more.x.mul(.31)).add(sag.mul(.3)).add(.37))
   const near1 = ramp(.34, .08, foot.mul(phys.w)), near2 = ramp(.34, .08, foot.mul(phys.w).mul(3.7)), nearW = ramp(.3, .07, foot.mul(more.x))
   const drift = c1.a.mul(.68).add(c2.a.mul(.32))
 
@@ -84,15 +89,26 @@ export function createPantry({ capacity = 1024 } = {}) {
   const pale = ramp(.96, .99, alt.r.min(alt.g).min(alt.b))
   col = mix(col, mix(linear(alt.rgb).mul(.6).add(col.mul(.4)), col.mul(1.5).add(.015), pale), alt.w.mul(ramp(.36, .7, drift)))
   col = col.mul(c2.a.sub(.5).mul(.34).mul(near2).mul(lively).add(1))
-  const dot0 = ramp(speck.w, speck.w.mul(.55), w.a).mul(speck.w.greaterThan(.001).select(float(1), float(0)))
+  // Many small pores of uneven size. A few large ones open up away from the crust.
+  const tight = ramp(.1, .4, heat), ragged = c2.a.sub(.5).mul(.2).add(c1.a.sub(.5).mul(.16))
+  const small = speck.w.mul(mix(float(1), c1.a.mul(1.5).add(.2).mul(tight.mul(-.22).add(1)), isAiry))
+  const large = clamp(broad.a.mul(.9).add(c1.a.mul(.1)).sub(.4).mul(2.2), 0, .56).mul(tight.oneMinus()).mul(airy), cave = holes.a.add(ragged.mul(.45))
+  const nearH = ramp(.3, .07, foot.mul(more.x).mul(.31))
+  const hole = ramp(large, large.mul(.72), cave).mul(ramp(.03, .1, large)).mul(nearH)
+  const dot0 = ramp(small, small.mul(.55), w.a.add(ragged.mul(.6).mul(isAiry))).mul(speck.w.greaterThan(.001).select(float(1), float(0)))
   // Beyond the pixel limit the specks become their average instead of noise.
   const dotFar = speck.w.mul(speck.w).mul(.6)
   col = mix(col, linear(speck.rgb).mul(.62).add(col.mul(.38)), mix(dotFar, dot0, nearW).mul(.85))
+  // Light gets lost in a deep pore and catches on its lip.
+  col = mix(col, linear(speck.rgb).mul(.6).add(col.mul(.32)), hole.mul(ramp(large, large.mul(.2), cave).mul(.5).add(.42)))
+  col = col.mul(ramp(large.mul(1.5), large, cave).mul(hole.oneMinus()).mul(ramp(.03, .1, large)).mul(nearH).mul(.14).add(1))
 
   // Cooking: raw colour, then what is painted, then sugar and protein brown, then carbon.
   const rawness = clamp(float(1).sub(cook), 0, 1).mul(raw.w)
   col = mix(col, linear(raw.rgb).mul(drift.mul(.4).add(.8)), rawness)
-  const toast = clamp(brown.mul(heat.mul(.9).add(.45)).mul(drift.mul(1.1).add(.45)), 0, 2.4).mul(time.z)
+  // The inside of a loaf stays pale long after its crust is brown.
+  const reachesIn = mix(heat.mul(.9).add(.45), heat.mul(1.8).min(heat.mul(.9).add(.45)), isAiry)
+  const toast = clamp(brown.mul(reachesIn).mul(drift.mul(1.1).add(.45)), 0, 2.4).mul(time.z)
   col = col.mul(mix(vec3(1), vec3(.5, .3, .17), clamp(toast, 0, 1)))
   const char = ramp(.95, 1.7, toast)
   col = mix(col, vec3(.012, .009, .008), char.mul(.96))
@@ -101,7 +117,7 @@ export function createPantry({ capacity = 1024 } = {}) {
   const damp = ramp(float(1.02).sub(decay.mul(.95)), float(1.22).sub(decay.mul(.75)), drift.add(.22)).mul(clamp(decay.mul(3), 0, 1))
   col = mix(col, linear(rot.rgb).mul(drift.mul(.7).add(.5)), damp.mul(.86))
   col = col.mul(float(1).sub(wilt.mul(.26)))
-  const patchy = texture3D(cloud, q.mul(9).add(.17)).a, colony = texture3D(cells, q.mul(12)).a
+  const patchy = broad.a, colony = texture3D(cells, q.mul(12)).a
   const reach = mould.mul(1.32).sub(patchy.mul(.98))
   const edge = c2.a.sub(.5).mul(.2)
   const fuzz = ramp(reach, reach.sub(.13), colony.add(edge)).mul(ramp(0, .1, reach)).mul(clamp(mould.mul(8), 0, 1))
@@ -118,7 +134,8 @@ export function createPantry({ capacity = 1024 } = {}) {
   // Slopes are taken in texture space and projected through screen derivatives,
   // which keeps them valid for stretched grain and for wilted geometry.
   const slope = c1.rgb.sub(.5).mul(phys.z).mul(near1).add(c2.rgb.sub(.5).mul(phys.z).mul(.8).mul(near2))
-    .add(w.rgb.sub(.5).mul(more.z).mul(dot0).mul(nearW).mul(1.6))
+    .add(mix(w.rgb.sub(.5), A.mul(w.r.sub(.5)).add(B.mul(w.g.sub(.5))).add(C.mul(w.b.sub(.5))), isAiry).mul(more.z).mul(dot0).mul(nearW).mul(1.6))
+    .add(B.mul(holes.r.sub(.5)).add(C.mul(holes.g.sub(.5))).add(A.mul(holes.b.sub(.5))).mul(hole).mul(2.4))
     .add(c2.rgb.sub(.5).mul(fuzz.mul(2.2).add(char.mul(1.4)).add(wilt.mul(.8)).mul(near2)))
   const depth = float(1.25)
   const sx = dFdx(positionView), sy = dFdy(positionView), N = normalView
