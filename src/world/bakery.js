@@ -14,7 +14,7 @@ const reach = (c, s, n) => (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n)
 const wheat = { skin: 'crust', tint: 0xdca858, dark: 0xb06c2c, open: 0xf0d9a8 }
 const rustic = { skin: 'darkcrust', tint: 0xa8703a, dark: 0x6a3a1a, open: 0xdcb880 }
 const rye = { skin: 'darkcrust', tint: 0x9a6438, dark: 0x64391c, open: 0xb88a58 }
-const lye = { skin: 'lye', tint: 0xa8541c, dark: 0x74300e, open: 0xf2dcae }
+const lye = { skin: 'lye', tint: 0x9c6230, dark: 0x623a18, gold: .75, open: 0xf2dcae }
 const washed = { skin: 'glazed', tint: 0xcc7e2c, dark: 0x9a5018, open: 0xeec67c }
 const white = { skin: 'crumb', tint: 0xf4e6c6 }, grey = { skin: 'crumb', tint: 0xcdb084 }, brown = { skin: 'ryecrumb', tint: 0xa67e50 }, yellow = { skin: 'crumb', tint: 0xf4dc98 }
 
@@ -43,6 +43,8 @@ function cutAt(cuts, x, z) {
 const crustTint = (o, s) => (u, v, q) => {
   const n = noise(q[0] * 24 + s, q[2] * 24, q[1] * 24), fine = noise(q[0] * 95, q[2] * 95 + s, 3)
   let c = blend(o.tint, o.dark, clamp(.34 + n * .75 + .16 * fine + (o.bake ?? 0)))
+  // Lye browns deepest on the back; low and thin places stay golden.
+  if (o.gold) c = blend(c, 0xcf9446, clamp(o.gold * smooth(.62, .12, q[6]) + .5 * smooth(.1, .5, n) + (o.thin ? o.thin(v) : 0)))
   if (o.pan) c = blend(c, o.panTint ?? 0xc88c44, smooth(.75, .35, q[6]) * o.pan)
   if (o.flour) c = blend(c, 0xf1e8d6, clamp(o.flour * smooth(.25, .6, q[6]) * (.55 + (o.rings ? .75 * Math.sin(Math.hypot(q[0], q[2]) * o.rings) : 0) + 1.1 * noise(q[0] * 38 + s, q[2] * 38, 5))))
   c = blend(c, shade(o.dark, .7), (q[5] ?? 0) * .6)
@@ -148,7 +150,7 @@ export default D => {
   // ---- Lye breads ---------------------------------------------------------------
   eu('pretzel', 'Laugenbrezel', 'Lye pretzel', 1477, m => {
     const r = .066, path = [[.6, .83], [.3, .36], [-.02, .02], [-.42, -.42], [-.98, -.38], [-1.02, .36], [-.5, .84], [0, .96], [.5, .84], [1.02, .36], [.98, -.38], [.42, -.42], [.02, .02], [-.3, .36], [-.6, .83]].map(([x, z], i) => [x * r, [.0225, .014, .0065][i] ?? [.0165, .017, .0225][i - 12] ?? .0115, z * r])
-    const b = bread(m, () => strand(m, path, v => r * (.075 + .135 * Math.exp(-(((v - .5) / .2) ** 2))), { ...lye, seg: 26, rows: 170, depth: .003, split: (v, a) => smooth(.16, .1, Math.abs(v - .5)) * smooth(.62, .4, Math.abs(a - 1.75 - .1 * Math.sin(v * 70))) }), 'flatbread')
+    const b = bread(m, () => strand(m, path, v => r * (.075 + .135 * Math.exp(-(((v - .5) / .2) ** 2))), { ...lye, thin: v => .42 * smooth(.26, .46, Math.abs(v - .5)), seg: 26, rows: 170, depth: .003, split: (v, a) => smooth(.16, .1, Math.abs(v - .5)) * smooth(.62, .4, Math.abs(a - 1.75 - .1 * Math.sin(v * 70))) }), 'flatbread')
     top(m, b, 46, 'salt', { ends: .16 })
   }, { size: .08 })
   eu('lyestick', 'Laugenstange', 'Lye stick', 1900, m => {
@@ -249,7 +251,15 @@ export default D => {
   }, { size: .1 })
   eu('hotcrossbun', 'Hot Cross Bun', 'Hot cross bun', 1361, m => {
     const b = bread(m, () => loaf(m, { len: .082, wid: .08, h: .044, plan: 2.1, foot: .42, base: 2.6, warp: .03, ...washed, tint: 0xbc6e2a, dark: 0x864818 }), 'cake')
-    m.item('cross', 'sweet', () => { for (const e of [0, 1]) strand(m, Array.from({ length: 11 }, (_, i) => { const k = i / 10, a = mix(.04, .96, k) * Math.PI, p = e ? b.at(.5, a) : b.at(mix(.03, .97, k), Math.PI / 2); return [p[0], p[1] + .0005, p[2]] }), .0036, { skin: 'icing', tint: 0xf6ead0, dark: 0xeedab4, open: 0xffffff, squash: .5, seg: 12, lay: false }) })
+    m.item('cross', 'sweet', () => { for (const e of [0, 1]) m.sheet({
+      nu: 12, nv: 44, wrap: false, flip: !e, skin: 'icing', tint: (u, v) => blend(0xe8cf9c, 0xf6ead0, smooth(0, .4, 1 - Math.abs(u * 2 - 1)) * smooth(0, .06, v) * smooth(1, .94, v)),
+      f: (u, v) => {
+        // The paste follows the crust and thins out into it at its sides and ends.
+        const w = u * 2 - 1, k = mix(.05, .95, v), end = smooth(0, .07, v) * smooth(1, .93, v), W = w * .005 * mix(.55, 1, end)
+        const q = (d, s) => e ? b.at(.5 + W / .13 + s * .004, k * Math.PI + d) : b.at(k + d, Math.PI / 2 + W / (.04 * Math.sin(k * Math.PI)) + s * .02)
+        const p = q(0, 0).slice(0, 3), a = sub(q(.004, 0).slice(0, 3), p), c = sub(q(0, 1).slice(0, 3), p), n0 = unit(cross(a, c)), n = n0[1] < 0 ? n0.map(x => -x) : n0, h = .0019 * (1 - w * w) ** 1.2 * end - .0002
+        return p.map((x, i) => x + n[i] * h)
+      } }) })
     m.item('raisins', 'dried', () => { for (let i = 0; i < 9; i++) { const p = b.at(m.r.range(.2, .8), m.r.range(.2, .8) * Math.PI); m.at([p[0] * .97, p[1] - .0012, p[2] * .97], () => m.ball([.0034, .0018, .0028], { skin: 'berry', tint: 0x26120e, warp: .3, seg: 8 })) } })
   }, { size: .06 })
   eu('sodabread', 'Irisches Sodabrot', 'Irish soda bread', 1836, (m, { left }) => { bread(m, () => loaf(m, { len: .19, wid: .185, h: .078, plan: 2, dome: 2.4, left, cut: grey, ...rustic, tint: 0xc08c50, dark: 0x8a5628, flour: .7, cracks: 1.2, warp: .07, cuts: [slash([[-.08, 0, 0], [0, 0, 0], [.08, 0, 0]], .0105, .017, { even: true, lip: .003, pale: .9 }), slash([[0, 0, -.08], [0, 0, 0], [0, 0, .08]], .0105, .017, { even: true, lip: .003, pale: .9 })], nu: 120, nv: 110 })) }, { size: .12 })
