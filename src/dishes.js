@@ -6,6 +6,7 @@ import africa from './world/africa.js'
 import asia from './world/asia.js'
 import americas from './world/americas.js'
 import edge from './world/edge.js'
+import larder from './world/larder.js'
 import { TAU, blend, clamp, mix, noise, shade } from './math.js'
 
 // One entry per dish. `from` is the first plausible year in Central Europe,
@@ -575,6 +576,6 @@ dish('waterjug', 'Wasserkrug', 'Water jug', 'drink', -3000, m => W.jug(m, .052, 
 dish('riesling', 'Riesling im Römer', 'Riesling in a Römer glass', 'drink', 1650, m => W.wineglass(m, { look: 'roemer' }), { size: .042 })
 dish('redwine', 'Rotwein', 'Red wine', 'drink', 1700, m => W.wineglass(m, { liquid: 0x5e0b1c }), { size: .04 })
 
-for (const kitchen of [antiquity, orient, africa, asia, americas, edge]) kitchen(D)
+for (const kitchen of [antiquity, orient, africa, asia, americas, edge, larder]) kitchen(D)
 for (const d of Object.values(D)) Object.freeze(d)
 export const dishes = Object.freeze(D)

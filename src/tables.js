@@ -1,5 +1,5 @@
 import { worldTables } from './world/tables.js'
-// Period tables. Positions are metres on the table top, [kind, x, z, turn, left].
+// Period tables. Positions are metres on the table top, [kind, x, z, turn, left, y].
 const table = (id, year, de, en, room, items, more = {}) => ({ id, region: 'europe', year, de, en, room, items, ...more })
 export const tables = Object.freeze([
   table('celts', -80, 'Keltischer Herd', 'Celtic hearth', { top: 'planks', wall: 'hearth', key: 0xffb066, fill: 0x54687e, power: 3.4 }, [
@@ -10,6 +10,8 @@ export const tables = Object.freeze([
     ['peasepottage', -.02, .14, 0], ['barleycakes', -.27, -.08, .4], ['friedegg', .2, -.03, -.4], ['cheesewheel', -.02, -.23, .3], ['applebowl', .37, -.3, 0], ['beer', .16, .2, .4], ['hazelnuts', -.2, .19, 0]]),
   table('court', 1450, 'Königsmahl', 'A royal feast', { top: 'cloth', wall: 'tapestry', key: 0xffc684, fill: 0x51607c, power: 3.8 }, [
     ['sucklingpig', 0, -.05, .12], ['raisedpie', -.42, .16, .2, .8], ['capon', .43, .16, -.4], ['pike', -.03, .27, -.06], ['cheesewheel', .43, -.24, .5], ['applebowl', -.42, -.25, 0], ['gingerbread', -.1, .47, .3], ['trencher', .2, .43, .2], ['winecup', -.27, .37, 0], ['winecup', .4, .36, 0], ['winecup', -.24, -.27, 0], ['grapes', .1, -.33, .4]], { wide: true }),
+  table('larder', 1780, 'Wintervorrat', 'Winter stores', { top: 'planks', wall: 'logs', key: 0xffe6c0, fill: 0x9aa8b8, power: 4 }, [
+    ['wheatsheaf', -.47, -.17, 0], ['onionrope', -.03, -.27, .3, 1, .08], ['driedherbs', .19, -.27, 0, 1, .27], ['driedherbs', .39, -.27, 1.4, 1, .27], ['farmloaf', -.07, .03, -.55, .62], ['onionbraid', .33, -.03, .12], ['herbbunch', -.36, .29, -.25], ['wheatgrain', .08, .29, 0], ['wheatears', .41, .27, .2], ['cobnuts', -.12, .27, 0], ['hazelnutpile', .24, .14, 0]], { size: [1.44, .92], rise: .17 }),
   table('hunger', 1817, 'Jahr ohne Sommer', 'The year without a summer', { top: 'poor', wall: 'dark', key: 0xc4d4e6, fill: 0x46525e, power: 2.5 }, [
     ['watersoup', -.1, .07, 0], ['faminebread', .13, -.06, .4], ['jacketpotatoes', .16, .17, 0], ['waterjug', -.2, -.15, .6]], { lean: true }),
   table('belle', 1900, 'Sonntagstafel um 1900', 'Sunday dinner around 1900', { top: 'damask', wall: 'parlour', key: 0xffe4be, fill: 0x8893a4, power: 3.4 }, [

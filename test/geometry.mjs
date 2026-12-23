@@ -18,7 +18,7 @@ export function checkGeometry(part, parts) {
       let r = 0, lo = 1, hi = 0
       for (const p of [m.body.position, m.glass.position]) for (let i = 0; i < p.length; i += 3) { r = Math.max(r, Math.hypot(p[i], p[i + 2])); lo = Math.min(lo, p[i + 1]); hi = Math.max(hi, p[i + 1]) }
       assert.ok(lo > -.004 && lo < .006, `${kind} does not stand on the table: ${lo}`)
-      assert.ok(hi < .3 && r < .4, `${kind} is oversized: ${r} ${hi}`)
+      assert.ok(hi < (dishes[kind].tall ?? (dishes[kind].hangs ? dishes[kind].hangs + .01 : .3)) && r < .4, `${kind} is oversized: ${r} ${hi}`)
       assert.ok(index.length / 3 < 160000, `${kind} is too heavy: ${index.length / 3}`)
     }
   })

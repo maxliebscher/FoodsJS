@@ -227,8 +227,8 @@ export class Mesher {
   }
 
   // ---- Result ---------------------------------------------------------------
-  /** Height-field occlusion: cheap, and it seats every pea in its bowl. */
-  occlude() {
+  /** Height-field occlusion: cheap, and it seats every pea in its bowl. Seen from above, so tall and hanging things want less of it. */
+  occlude(strength = 1) {
     const { position: p, normal: n, tint, index } = this.body, N = 96, H = new Float32Array(N * N).fill(0)
     let span = .001
     for (let i = 0; i < p.length; i += 3) span = Math.max(span, Math.abs(p[i]), Math.abs(p[i + 2]))
@@ -264,7 +264,7 @@ export class Mesher {
     // Light bounces between pale surfaces: rice, cream and porcelain stay white in their own shade.
     for (let k = 0; k < tint.length; k += 4) {
       const a = tint[k + 3] / 255, w = Math.pow((.3 * tint[k] + .59 * tint[k + 1] + .11 * tint[k + 2]) / 255, 2.2)
-      tint[k + 3] = 255 * clamp(Math.max(a, ((a * (2.0404 * w - .3324) - 4.7951 * w + .6417) * a + 2.7552 * w + .6903) * a))
+      tint[k + 3] = 255 * mix(1, clamp(Math.max(a, ((a * (2.0404 * w - .3324) - 4.7951 * w + .6417) * a + 2.7552 * w + .6903) * a)), strength)
     }
   }
   geometry(bankName, slots) {

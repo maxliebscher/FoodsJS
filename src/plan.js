@@ -22,8 +22,8 @@ const known = kind => { if (!Object.hasOwn(dishes, kind)) throw new RangeError('
 
 /** What the catalogue knows about a dish. No geometry, no Three.js. */
 export function describeFood(kind) {
-  const { id, de, en, course, from, size, place, hot = false, needs = [] } = known(kind)
-  return { kind: id, de, en, course, from, place, size, hot, needs: [...needs] }
+  const { id, de, en, course, from, size, place, hot = false, hangs = 0, needs = [] } = known(kind)
+  return { kind: id, de, en, course, from, place, size, hot, hangs, needs: [...needs] }
 }
 export function fitsYear(kind, year, region = known(kind).place) {
   const d = known(kind)

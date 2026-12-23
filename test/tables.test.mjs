@@ -16,7 +16,7 @@ test('dishes on a table do not stand in one another', () => {
   }
   for (const t of tables) {
     const cells = new Map()
-    t.items.forEach(([kind, x, z, a = 0], i) => { for (const [px, pz] of print(kind)) { const X = Math.round((x + Math.cos(a) * px + Math.sin(a) * pz) * 100), Z = Math.round((z - Math.sin(a) * px + Math.cos(a) * pz) * 100), k = X + ',' + Z; if (cells.has(k) && cells.get(k) !== i) clash.push(`${t.id}: ${kind} / ${t.items[cells.get(k)][0]}`); cells.set(k, i) } })
+    t.items.forEach(([kind, x, z, a = 0, , y = 0], i) => { if (!y) for (const [px, pz] of print(kind)) { const X = Math.round((x + Math.cos(a) * px + Math.sin(a) * pz) * 100), Z = Math.round((z - Math.sin(a) * px + Math.cos(a) * pz) * 100), k = X + ',' + Z; if (cells.has(k) && cells.get(k) !== i) clash.push(`${t.id}: ${kind} / ${t.items[cells.get(k)][0]}`); cells.set(k, i) } })
   }
   const count = {}; for (const c of clash) count[c] = (count[c] ?? 0) + 1
   assert.deepEqual(Object.entries(count).filter(([, n]) => n > 4), [])

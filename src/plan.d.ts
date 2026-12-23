@@ -12,6 +12,8 @@ export interface FoodInfo {
   /** Rough footprint in metres. */
   size: number
   hot: boolean
+  /** Height of the loop above the origin in metres, 0 for food that stands or lies. */
+  hangs: number
   needs: Ingredient[]
 }
 export const kinds: readonly string[]

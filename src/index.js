@@ -23,7 +23,7 @@ export function buildFood(plan, { pantry, detail = 'near', shadows = true } = {}
   if (!pantry?.allocate) throw new TypeError('buildFood needs a pantry from createPantry()')
   const recipe = dishes[plan.kind], m = new Mesher({ seed: plan.seed, detail })
   recipe.build(m, { left: plan.left })
-  m.occlude()
+  m.occlude(recipe.hangs || recipe.tall ? .5 : 1)
   if (pantry.capacity - pantry.used < m.items.length) throw new RangeError(`Pantry is full. ${plan.kind} needs ${m.items.length} slots`)
   const slots = m.items.map(() => pantry.allocate()), group = new Group(), meshes = []
   for (const name of ['body', 'glass']) {

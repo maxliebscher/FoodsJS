@@ -12,6 +12,8 @@ const things = {
   sprig: (m, o) => { m.tube([[-.05, .003, 0], [0, .006, .006], [.05, .004, -.002]], .0012, { skin: 'wood', tint: 0x5a4a2a, seg: 6 }); for (let i = 0; i < (o.n ?? 16); i++) { const t = i / (o.n ?? 16); m.at([-.045 + t * .095, .005, .004 * Math.sin(t * 3)], { ry: (i & 1 ? 1 : -1) * (o.open ?? .9) + m.r.range(-.2, .2), rz: m.r.range(-.02, .12) }, () => m.leaf({ len: o.len ?? .024, wid: o.wid ?? .0045, tint: shade(o.tint ?? 0x5a6e3a, m.r.range(.75, 1.2)), curl: m.r.range(.02, .2) })) } },
   bottle: (m, o) => { m.lathe([[0, 0], [.024, 0], [.026, .004], [.026, .07], [.02, .088], [.0085, .1], [.008, .118], [.0105, .12], [.0105, .126], [0, .126]], { skin: 'glaze', tint: o.tint ?? 0x7a1a14, seg: 34 }); m.lathe([[.0285, .02], [.0285, .058]], { skin: 'paper', tint: 0xe8dcc0, seg: 30, hard: true }) },
   ember: (m, o) => { for (let i = 0; i < 5; i++) m.at([m.r.range(-.03, .03), .006, m.r.range(-.025, .025)], { ry: m.r() * 6 }, () => m.ball([.02, .008, .01], { skin: 'stone', tint: 0x181412, warp: .3, seg: 14 })) },
+  /** Drying rail for whatever hangs. */
+  rail: (m, o) => { const X = o.w / 2, H = o.h, tint = o.tint ?? 0x5a3d26; for (const e of [-1, 1]) { m.at([e * X, 0, 0], () => m.block([.034, H + .035, .034], { ...wood, tint, round: .1, grain: [1.4, .13, 1.4] })); m.at([e * X, 0, 0], () => m.block([.05, .026, .2], { ...wood, tint: shade(tint, .85), round: .15, grain: [1.4, 1, .13] })); m.tube([[e * X, .02, .075], [e * X, .1, .016]], .008, { ...wood, tint, seg: 8 }) } m.tube([[-X - .04, H - .007, 0], [0, H - .009, 0], [X + .04, H - .007, 0]], .0085, { ...wood, tint: 0x7a5a3a, seg: 14, steps: 6 }) },
   jar: (m, o) => { m.lathe([[0, .002], [.02, .002], [.034, .02], [.036, .04], [.026, .062], [.02, .068], [.024, .076], [.026, .076], [.0225, .066], [.029, .06], [.039, .04], [.036, .018], [.022, 0], [0, 0]], { skin: o.skin ?? 'stone', tint: o.tint ?? 0x9a6a44, seg: 38, wobble: .02 }) }
 }
 /** Loose bits, thickest near one corner. Always clear of the dishes. */
@@ -47,6 +49,7 @@ const laid = {
   polynesia: [['petals', -.84, .84, 8, .12, 0xf8f0e0], ['petals', -.78, .8, 6, .1, 0xf4c04c], ['leaves', .88, .84, 5, .12, 0x5a7a34]],
   ship: [['candlestick', -.86, -.84, { metal: 'pewter', tint: 0x6a6660, h: .08 }], ['crumbs', .7, .84, 70, .14, 0xc0a070], ['knife', -.72, .86, { tint: 0x3a2414 }]],
   topkapi: [['oillamp', -.9, -.88, { skin: 'gold', tint: 0xb08a40 }], ['petals', .86, .84, 18, .14, 0xc83c58], ['nuts', -.86, .84, 5, .07, 0x8a9a4a]],
+  larder: [['rail', .18, -.27, { w: .74, h: .58 }], ['leaves', -.84, .84, 4, .1, 0xa8823a], ['nuts', .86, .84, 3, .05], ['knife', -.2, .9, { tint: 0x6a4424 }], ['crumbs', -.1, .55, 40, .1]],
   hunger: [['candlestick', -.84, -.82, { metal: 'pewter', tint: 0x4a4644, h: .05 }], ['crumbs', .3, .86, 34, .14, 0x7a5a3a]],
   edo: [['petals', -.86, .84, 9, .16, 0xf2c4cc], ['petals', .6, .88, 4, .1, 0xf2c4cc], ['tealight', .9, -.84, { tint: 0x2a1c18 }]],
   newengland: [['candlestick', -.84, -.86, { h: .14 }], ['leaves', .84, .84, 7, .12, 0xb8541c], ['nuts', -.84, .84, 6, .08], ['napkin', .72, .3, { tint: 0xb8b09c, line: 0x3c4f72 }]],
@@ -76,6 +79,7 @@ const laid = {
 export function props(m, t, { W, D, cz, r, foot }) {
   const flames = [], X = W / 2, Z = D / 2, radius = { candlestick: .05, oillamp: .062, tealight: .036, knife: .07, napkin: .078, bowl: .04, sprig: .055, bottle: .03, ember: .05, jar: .042 }
   for (const [name, x, z, a, reach = .1, col] of laid[t.id] ?? []) {
+    if (name === 'rail') { m.at([x, 0, z], () => things.rail(m, a)); for (const e of [-1, 1]) for (const k of [-.08, 0, .08]) foot.stamp(x + e * a.w / 2, z + k, .026); continue }
     if (things[name]) {
       // The nearest free place to where it would look best, or none at all.
       const q = radius[name], X0 = X - q - .012, Z0 = Z - q - .012; let best

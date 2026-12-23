@@ -20,6 +20,7 @@ const stuff = {
   dried:   { lag: 220, spread: 150, dry: .004, rot: 0, thick: .015, core: 80, brown: .8 },
   leaf:    { lag: 7, spread: 9, dry: .34, rot: .13, thick: .002, core: 75, brown: .8 },
   root:    { lag: 18, spread: 18, dry: .045, rot: .03, thick: .05, core: 92, brown: .8 },
+  bulb:    { lag: 70, spread: 45, dry: .01, rot: .006, thick: .05, core: 90, brown: .8 },
   cooked:  { lag: 3.4, spread: 5, dry: .1, rot: .14, thick: .03, core: 90, brown: .7 },
   pickled: { lag: 30, spread: 24, dry: .07, rot: .012, thick: .02, core: 80, brown: .5 },
   meat:    { lag: 4.5, spread: 8, dry: .11, rot: .22, thick: .08, core: 78, brown: 1.1 },
