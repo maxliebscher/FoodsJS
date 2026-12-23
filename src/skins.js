@@ -22,7 +22,7 @@ const rows = {
   // Even bubbles and grains: injera, morels, ship's biscuit, falafel.
   eyed:    { alt: 0xffffff, altAmt: .1, speck: 0x9c7443, speckAmt: .5, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .22, scale: 60, dots: 62, pit: 1.1, trans: .16, wilt: .15 },
   sponge:  { alt: 0xffffff, altAmt: .08, speck: 0x8a5a22, speckAmt: .4, raw: 0xf5e2b2, rawAmt: .5, rough: .93, bump: .2, scale: 80, dots: 130, pit: .7, trans: .16, wilt: .2 },
-  lye:     { alt: 0x5e2408, altAmt: .34, raw: 0xeeddb9, rawAmt: .92, rough: .36, bump: .16, scale: 24, wilt: .12 },
+  lye:     { alt: 0x54321a, altAmt: .3, raw: 0xeeddb9, rawAmt: .92, rough: .36, bump: .16, scale: 24, wilt: .12 },
   glazed:  { alt: 0x8e4c18, altAmt: .4, raw: 0xf3e0b4, rawAmt: .92, rough: .32, bump: .16, scale: 28, wilt: .14 },
   pastry:  { alt: 0xb8752c, altAmt: .55, raw: 0xf3e3bf, rawAmt: .9, rough: .5, bump: .3, scale: 34, wilt: .1 },
   flaky:   { alt: 0x8f4c17, altAmt: .7, speck: 0xf5d79c, speckAmt: .15, raw: 0xf4e4c1, rawAmt: .9, rough: .48, bump: .75, scale: 60, wilt: .1 },
