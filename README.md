@@ -87,6 +87,12 @@ The [year without a summer](https://maxliebscher.github.io/FoodsJS/?table=hunger
 
 More places to sit: [Cuzco](https://maxliebscher.github.io/FoodsJS/?table=cuzco), a [ship of the line](https://maxliebscher.github.io/FoodsJS/?table=ship), [Topkapı](https://maxliebscher.github.io/FoodsJS/?table=topkapi), [Korea](https://maxliebscher.github.io/FoodsJS/?table=korea), [Saxony](https://maxliebscher.github.io/FoodsJS/?table=saxony), the [Arctic](https://maxliebscher.github.io/FoodsJS/?table=arctic), [Rio](https://maxliebscher.github.io/FoodsJS/?table=rio), the [pampas](https://maxliebscher.github.io/FoodsJS/?table=pampas), [Kerala](https://maxliebscher.github.io/FoodsJS/?table=kerala), [Beirut](https://maxliebscher.github.io/FoodsJS/?table=beirut), [West Africa](https://maxliebscher.github.io/FoodsJS/?table=westafrica), [street food today](https://maxliebscher.github.io/FoodsJS/?table=street) and the [space station](https://maxliebscher.github.io/FoodsJS/?table=orbit).
 
+### In the larder
+
+A farmhouse loaf, braided onions, herbs, a sheaf of wheat, loose grain and hazelnuts, in and out of their husks. They need no plate, and two of them hang from a nail. These ten and their table are new on `main` and not in the 0.2.0 package yet. [How to hang them](https://github.com/maxliebscher/FoodsJS/blob/main/docs/api.md#stores-that-lie-stand-or-hang).
+
+<p align="center"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/larder.webp" width="98%" alt="A larder table with a cut loaf, onion braids, herbs, wheat and hazelnuts"></p>
+
 ## Cook it, leave it
 
 <p align="center">

@@ -22,7 +22,7 @@ try {
   await button('Copy link').click(); check('copy link', await page.evaluate(() => navigator.clipboard.readText()) === page.url())
   await button('DE').click(); await rest(); check('German', at().get('lang') === 'de' && await button('Neu anrichten').isVisible()); await button('EN').click(); await rest()
   await button('Whole table').click(); await rest(); check('overview', !at().get('dish'))
-  await button('Steam').click(); await rest(); let f = (await metrics()).frames; await page.waitForTimeout(1000); f = (await metrics()).frames - f; check('steam runs below 31 fps', f > 2 && f < 32, f + ' frames')
+  await button('Steam').click(); await rest(); const f = await page.evaluate(async () => { const n = foodsLab.metrics().frames, t = performance.now(); await new Promise(r => setTimeout(r, 1500)); return (foodsLab.metrics().frames - n) / (performance.now() - t) * 1000 }); check('steam runs below 32 fps', f > 2 && f < 32, f.toFixed(1) + ' fps')
   await button('Steam').click(); await rest(); f = (await metrics()).frames; await page.waitForTimeout(1200); check('idle again', (await metrics()).frames === f)
   check('no errors', !errors.length, errors[0]?.slice(0, 300))
 } finally { await browser.close() }

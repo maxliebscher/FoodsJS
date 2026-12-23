@@ -96,7 +96,7 @@ function frame(instant) {
   const row = chosen(), aspect = innerWidth / innerHeight, tall = Math.max(1, (state.dish ? 1.45 : 1.1) / aspect), clean = document.body.classList.contains('clean')
   const az = num('az', row ? .32 : .16, -7, 7), el = num('el', row ? .5 : aspect < 1 ? .82 : .4, .05, 1.5), zoom = num('zoom', 1, .2, 4)
   let target, d
-  if (row) { const s = new Box3().setFromObject(row.dish.group).getBoundingSphere(new Sphere()); target = s.center.clone(); d = s.radius * 2.95 * tall } else { const { cz, far } = measure(table()); target = new Vector3(0, .01, cz); d = far * tall }
+  if (row) { const s = new Box3().setFromObject(row.dish.group).getBoundingSphere(new Sphere()); target = s.center.clone(); d = s.radius * 2.95 * tall } else { const { cz, far } = measure(table()); const { rise = 0 } = table(); target = new Vector3(0, .01 + rise, cz); d = (far + rise) * tall }
   if (!clean) target.y -= d * (aspect < 1 ? .09 : row ? .035 : .045)
   fly(target, new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d * zoom).add(target), instant)
 }
@@ -116,12 +116,12 @@ const lay = () => { for (const _ of laying()); }
 /** Builds the table and yields after each dish, so the first start can paint in between. */
 function* laying() {
   set?.dispose()
-  const t = table(), items = state.solo && state.dish ? [[state.dish, 0, 0, .2]] : t.items, detail = params.get('detail') ?? 'near'
+  const t = table(), items = state.solo && state.dish ? [t.items.find(i => i[0] === state.dish && i[5]) ?? [state.dish, 0, 0, .2]] : t.items, detail = params.get('detail') ?? 'near'
   const seen = {}, rows = []
-  for (const [kind, x, z, turn = 0] of items) {
+  for (const [kind, x, z, turn = 0, left = 1, y = 0] of items) {
     const copy = seen[kind] = (seen[kind] ?? 0) + 1, base = planFood(kind)
-    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: kind === state.dish || !state.dish ? state.left : 1 }, { pantry, detail })
-    dish.group.position.set(x, 0, z); dish.group.rotation.y = turn
+    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: state.left < 1 && (kind === state.dish || !state.dish) ? state.left : state.solo ? 1 : left }, { pantry, detail })
+    dish.group.position.set(x, y, z); dish.group.rotation.y = turn
     served.add(dish.group)
     rows.push({ kind, dish })
     yield rows.length / items.length

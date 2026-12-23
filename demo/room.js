@@ -83,7 +83,7 @@ function footprint(dishes, size, cz) {
     const e = group.matrixWorld.elements
     for (const mesh of group.children) {
       const p = mesh.geometry.attributes.position.array
-      for (let i = 0; i < p.length; i += 3) { const x = e[0] * p[i] + e[8] * p[i + 2] + e[12], z = e[2] * p[i] + e[10] * p[i + 2] + e[14], a = Math.round((x / size + .5) * N), b = Math.round(((z - cz) / size + .5) * N); if (a >= 0 && b >= 0 && a < N && b < N) { const o = b * N + a; H[o] = Math.max(H[o], p[i + 1] < .1 ? .45 + Math.min(.55, p[i + 1] * 9) : .02) } }
+      for (let i = 0; i < p.length; i += 3) { const x = e[0] * p[i] + e[8] * p[i + 2] + e[12], z = e[2] * p[i] + e[10] * p[i + 2] + e[14], a = Math.round((x / size + .5) * N), b = Math.round(((z - cz) / size + .5) * N); if (a >= 0 && b >= 0 && a < N && b < N) { const o = b * N + a, y = p[i + 1] + e[13]; H[o] = Math.max(H[o], y < .1 ? .45 + Math.min(.55, y * 9) : .02) } }
     }
   }
   const taken = []

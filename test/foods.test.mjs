@@ -72,3 +72,11 @@ test('catalogue entries are complete', () => {
   for (const l of ['de', 'en']) assert.equal(new Set(kinds.map(k => describeFood(k)[l])).size, kinds.length, 'two dishes share a name')
   assert.equal(new Set(tables.map(t => t.id)).size, tables.length)
 })
+test('stores keep, and what hangs has a loop to hang by', () => {
+  assert.ok(age('bulb', { days: 40 }).mould < .05 && age('leaf', { days: 40 }).wilt > .9)
+  const hung = kinds.filter(k => describeFood(k).hangs)
+  assert.deepEqual(hung, ['onionrope', 'driedherbs'])
+  for (const k of hung) { const p = mesh(k).body.position; let hi = 0; for (let i = 1; i < p.length; i += 3) hi = Math.max(hi, p[i]); assert.ok(Math.abs(hi - describeFood(k).hangs) < .004, `${k}: ${hi}`) }
+  assert.ok(tables.every(t => t.items.every(([k, , , , , y = 0]) => !!y === !!describeFood(k).hangs)))
+  assert.notDeepEqual(mesh('farmloaf', 'near', .5).body.position.length, mesh('farmloaf').body.position.length)
+})

@@ -37,13 +37,17 @@ Methods: `boil`, `steam`, `bake`, `roast`, `fry`, `grill`, `smoke`.
 
 One draw for all sources. Add `mesh` to the scene and set `time` in seconds yourself.
 
+## Stores that lie, stand or hang
+
+`farmloaf`, `onionbraid`, `herbbunch`, `wheatsheaf`, `wheatears`, `wheatgrain`, `hazelnutpile` and `cobnuts` come without a plate or board. `onionrope` and `driedherbs` hang: their loop is `describeFood(kind).hangs` metres above the origin, so to hang one from a nail set `group.position.y` to the height of the nail minus `hangs`. `farmloaf` is cut open with `left` below 1.
+
 ## Without Three.js
 
 `foodsjs/kitchen` exports `cook`, `age`, `serve`, `pace` and `stuffs` as pure functions. They describe appearance and are not food-safety advice. `foodsjs/plan` contains the catalogue and validation.
 
 ## Tables
 
-`tables` holds the 41 menus: `id`, `year`, `region`, names in `de` and `en`, and `items` as `[kind, x, z, turn]` in metres and radians. Rooms and table tops belong to the showcase, not to the package.
+`tables` holds the 42 menus: `id`, `year`, `region`, names in `de` and `en`, and `items` as `[kind, x, z, turn, left, y]` in metres and radians. `y` lifts food that hangs. Rooms and table tops belong to the showcase, not to the package.
 
 TypeScript declarations are included.
 
