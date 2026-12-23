@@ -26,7 +26,7 @@
 
 **[Bake a Roman loaf](https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=215&minutes=5).** Pull the time slider and watch the dough take colour. Keep pulling if you want charcoal.
 
-FoodsJS puts **232 dishes on 41 tables**, from an Ice Age camp to dinner in orbit. Every loaf, fish and grain of rice is generated in code, so there are no models or image files to load. Your application owns the renderer, the camera and the clock.
+FoodsJS puts **289 dishes on 46 tables**, from an Ice Age camp to dinner in orbit. Every loaf, fish and grain of rice is generated in code, so there are no models or image files to load. Your application owns the renderer, the camera and the clock.
 
 ## The long table
 
@@ -87,11 +87,24 @@ The [year without a summer](https://maxliebscher.github.io/FoodsJS/?table=hunger
 
 More places to sit: [Cuzco](https://maxliebscher.github.io/FoodsJS/?table=cuzco), a [ship of the line](https://maxliebscher.github.io/FoodsJS/?table=ship), [Topkapı](https://maxliebscher.github.io/FoodsJS/?table=topkapi), [Korea](https://maxliebscher.github.io/FoodsJS/?table=korea), [Saxony](https://maxliebscher.github.io/FoodsJS/?table=saxony), the [Arctic](https://maxliebscher.github.io/FoodsJS/?table=arctic), [Rio](https://maxliebscher.github.io/FoodsJS/?table=rio), the [pampas](https://maxliebscher.github.io/FoodsJS/?table=pampas), [Kerala](https://maxliebscher.github.io/FoodsJS/?table=kerala), [Beirut](https://maxliebscher.github.io/FoodsJS/?table=beirut), [West Africa](https://maxliebscher.github.io/FoodsJS/?table=westafrica), [street food today](https://maxliebscher.github.io/FoodsJS/?table=street) and the [space station](https://maxliebscher.github.io/FoodsJS/?table=orbit).
 
+### At the bakery
+
+47 breads, rolls and lye breads, each on its own and without a plate. Pick up a [pretzel](https://maxliebscher.github.io/FoodsJS/?table=bakery&dish=pretzel), cut open a [sourdough loaf](https://maxliebscher.github.io/FoodsJS/?table=loaves&dish=sourdough&left=.6) or burn a [Kaiser roll](https://maxliebscher.github.io/FoodsJS/?table=bakery&dish=kaiserroll&mode=cook&minutes=120).
+
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=bakery"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/bakery.webp" width="49%" alt="A pretzel, lye baguette, Kaiser roll and other rolls on a light wooden table"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=loaves"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/loaves.webp" width="49%" alt="Rye, sourdough, tin and seeded loaves, pumpernickel and crispbread"></a>
+</p>
+<p align="center">
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=boulangerie"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/boulangerie.webp" width="49%" alt="Baguette, épi, fougasse, focaccia, grissini, brioche and panettone on marble"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/?table=breads"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/breads.webp" width="49%" alt="Plaited loaf, challah, simit, barbari, lavash, bagel and shokupan on patterned tiles"></a>
+</p>
+
 ### In the larder
 
-A farmhouse loaf, braided onions, herbs, a sheaf of wheat, loose grain and hazelnuts, in and out of their husks. They need no plate, and two of them hang from a nail. These ten and their table are new on `main` and not in the 0.2.0 package yet. [How to hang them](https://github.com/maxliebscher/FoodsJS/blob/main/docs/api.md#stores-that-lie-stand-or-hang).
+A farmhouse loaf, braided onions, herbs, a sheaf of wheat, loose grain and hazelnuts, in and out of their husks. They need no plate, and two of them hang from a nail. [How to hang them](https://github.com/maxliebscher/FoodsJS/blob/main/docs/api.md#stores-that-lie-stand-or-hang).
 
-<p align="center"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/larder.webp" width="98%" alt="A larder table with a cut loaf, onion braids, herbs, wheat and hazelnuts"></p>
+<p align="center"><a href="https://maxliebscher.github.io/FoodsJS/?table=larder"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/larder.webp" width="98%" alt="A larder table with a cut loaf, onion braids, herbs, wheat and hazelnuts"></a></p>
 
 ## Cook it, leave it
 
@@ -118,7 +131,7 @@ A farmhouse loaf, braided onions, herbs, a sheaf of wheat, loose grain and hazel
 Install the release next to Three.js:
 
 ```sh
-npm install three@0.185.1 https://github.com/maxliebscher/FoodsJS/releases/download/v0.2.0/foodsjs-0.2.0.tgz
+npm install three@0.185.1 https://github.com/maxliebscher/FoodsJS/releases/download/v0.3.0/foodsjs-0.3.0.tgz
 ```
 
 Three.js r185 to r187 is supported. The library ships as ES modules with TypeScript declarations.
