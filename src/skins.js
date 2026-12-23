@@ -17,8 +17,8 @@ const rows = {
   // Baking
   crust:   { alt: 0x7a3f16, altAmt: .62, speck: 0xe9c790, speckAmt: .12, raw: 0xeeddb9, rawAmt: .92, rough: .62, bump: .42, scale: 26, dots: 70, wilt: .12 },
   darkcrust:{ alt: 0x2c170b, altAmt: .6, speck: 0xb99263, speckAmt: .16, raw: 0xb79b74, rawAmt: .9, rough: .74, bump: .6, scale: 30, dots: 60, wilt: .1 },
-  crumb:   { alt: 0xffffff, altAmt: .1, speck: 0x8a5a2c, speckAmt: .46, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .3, scale: 47, dots: 83, pit: 1.1, airy: 1, trans: .16, wilt: .15 },
-  ryecrumb:{ alt: 0x5b3a20, altAmt: .3, speck: 0x3b2311, speckAmt: .4, raw: 0xa98a63, rawAmt: .4, rough: .95, bump: .4, scale: 71, dots: 97, pit: .9, airy: .55, trans: .05, wilt: .15 },
+  crumb:   { alt: 0xffffff, altAmt: .1, speck: 0xc2904e, speckAmt: .46, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .3, scale: 47, dots: 83, pit: 1.1, airy: 1, trans: .16, wilt: .15 },
+  ryecrumb:{ alt: 0x5b3a20, altAmt: .3, speck: 0x5e3c20, speckAmt: .4, raw: 0xa98a63, rawAmt: .4, rough: .95, bump: .4, scale: 71, dots: 97, pit: .9, airy: .55, trans: .05, wilt: .15 },
   // Even bubbles and grains: injera, morels, ship's biscuit, falafel.
   eyed:    { alt: 0xffffff, altAmt: .1, speck: 0x9c7443, speckAmt: .5, raw: 0xf0dfbd, rawAmt: .5, rough: .93, bump: .22, scale: 60, dots: 62, pit: 1.1, trans: .16, wilt: .15 },
   sponge:  { alt: 0xffffff, altAmt: .08, speck: 0x8a5a22, speckAmt: .4, raw: 0xf5e2b2, rawAmt: .5, rough: .93, bump: .2, scale: 80, dots: 130, pit: .7, trans: .16, wilt: .2 },
