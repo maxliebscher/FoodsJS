@@ -67,10 +67,16 @@ test('slots are returned and full pantries say so', () => {
   pantry.dispose()
 })
 test('catalogue entries are complete', () => {
-  assert.ok(kinds.length >= 230)
+  assert.ok(kinds.length >= 285)
   for (const k of kinds) { const d = describeFood(k); assert.ok(d.de && d.en && d.size > 0 && Number.isFinite(d.from) && regions.includes(d.place), k) }
   for (const l of ['de', 'en']) assert.equal(new Set(kinds.map(k => describeFood(k)[l])).size, kinds.length, 'two dishes share a name')
   assert.equal(new Set(tables.map(t => t.id)).size, tables.length)
+})
+test('a cut loaf opens, a whole one stays closed', () => {
+  for (const k of ['lyebaguette', 'kaiserroll', 'ryemix', 'seedloaf', 'sourdough', 'baguetteloaf', 'shokupan']) {
+    const end = left => { const p = mesh(k, 'near', left).body.position; let x = -1; for (let i = 0; i < p.length; i += 3) x = Math.max(x, p[i]); return x }
+    assert.ok(end(.5) < end(1) * .35, k)
+  }
 })
 test('stores keep, and what hangs has a loop to hang by', () => {
   assert.ok(age('bulb', { days: 40 }).mould < .05 && age('leaf', { days: 40 }).wilt > .9)
