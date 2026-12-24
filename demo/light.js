@@ -1,7 +1,4 @@
-import { BackSide, BoxGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, LinearFilter, Mesh, MeshBasicNodeMaterial, PlaneGeometry, PointLight, RenderPipeline, RGBAFormat, Scene, UnsignedByteType, Vector2, Vector3 } from 'three/webgpu'
-import { dot, float, fract, mix as tmix, pass, positionWorld, screenCoordinate, screenUV, smoothstep, texture, uniform, vec2, vec3, vec4 } from 'three/tsl'
-import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js'
+import { BackSide, BoxGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, RGBAFormat, Scene, UnsignedByteType, Vector3 } from 'three'
 import { stream } from '../src/math.js'
 import { blob, canvas, path } from './brush.js'
 
@@ -27,11 +24,10 @@ function bars(c, X, Y, w) { c.fillStyle = '#fff'; for (let i = 0; i < X.length -
 const gauze = { none: [1, 1], pool: [1, 1], window: [.2, 2], sash: [.24, 2], shoji: [.38, 1], fret: [.4, 1], blinds: [.36, 1], slats: [.3, 1], columns: [.3, 3], jali: [.42, 1], leaves: [.36, 2], palm: [.36, 1] }
 
 /** Four lights for every table, always the same four: key with a mask, rim, one lamp and the sky. */
-export function lightRig(scene) {
+export function lightRig(scene, kit) {
   const data = new Uint8Array(N * N * 4), mask = new DataTexture(data, N, N, RGBAFormat, UnsignedByteType); mask.magFilter = mask.minFilter = LinearFilter; mask.needsUpdate = true
   const sun = new DirectionalLight(0xffffff, 3), rim = new DirectionalLight(0xffffff, 1), lamp = new PointLight(0xffffff, 0, 0, 2), bounce = new HemisphereLight(0xffffff, 0x94765a, .6)
-  const glow = uniform(new Color()), right = uniform(new Vector3(1, 0, 0)), up = uniform(new Vector3(0, 1, 0))
-  sun.colorNode = glow.mul(texture(mask, vec2(dot(positionWorld, right), dot(positionWorld, up)).div(SPAN).add(.5)).x)
+  const { glow, right, up } = kit.gobo(sun, mask, SPAN)
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .0012; sun.shadow.autoUpdate = false
   Object.assign(sun.shadow.camera, { near: .5, far: 5 })
   scene.add(sun, sun.target, rim, rim.target, lamp, bounce)
@@ -44,8 +40,8 @@ export function lightRig(scene) {
       for (let round = 0; round < 2; round++) blur(A, soft)
       for (let j = 0, i = 0; j < N; j++) for (let x = 0; x < N; x++, i++) { const u = (x / N - .5) * SPAN, v = (j / N - .5) * SPAN, d = Math.hypot(u / (extent * 1.12), v / (extent * .8)), edge = k === 'none' ? 1 : 1 / (1 + (d * .92) ** 5); data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = 255 * (low + (1 - low) * A[i]) * (.2 + .8 * edge); data[i * 4 + 3] = 255 }
       mask.needsUpdate = true
-      sun.position.copy(from).multiplyScalar(2.2); right.value.set(from.z, 0, -from.x).normalize(); up.value.crossVectors(from, right.value)
-      glow.value.set(key).multiplyScalar(power * (L.power ?? 1.12)); sun.shadow.radius = L.soft ?? 3
+      sun.position.copy(from).multiplyScalar(2.2); right.set(from.z, 0, -from.x).normalize(); up.crossVectors(from, right)
+      glow.set(key).multiplyScalar(power * (L.power ?? 1.12)); sun.shadow.radius = L.soft ?? 3
       rim.position.copy(toward(L.rim)).multiplyScalar(2); rim.color.set(L.rim[2]); rim.intensity = L.rim[3]
       const p = flame ?? L.point; lamp.position.set(...(p ?? [0, 1, 0])); lamp.color.set(flame ? 0xff9238 : L.point?.[3] ?? 0xff9238); lamp.intensity = (L.lamp ?? Math.max(flame ? .4 : 0, L.point?.[4] ?? 0)) * .55
       bounce.color.set(fill); bounce.groundColor.set(fill).lerp(new Color(L.ground ?? 0x8a6a4c), .75); bounce.intensity = L.fill
@@ -59,8 +55,8 @@ function blur(A, R) { const T = new Float32Array(N); for (const [s, o] of [[1, N
 
 /** What glaze, glass and metal reflect: the window that lights the table, the set behind it, the dark side of the room. */
 export function surroundings(t, L, wall) {
-  const s = new Scene(), { key, fill } = t.room, avg = new Color(...wall), dim = new Color(fill).lerp(new Color(0xfff0e0), .5).multiplyScalar(.3), walls = new Mesh(new BoxGeometry(8, 5, 8), new MeshBasicNodeMaterial({ side: BackSide, color: dim.lerp(avg, .35) })), owned = [walls]
-  const card = (w, h, at, color, power) => { const c = new Mesh(new PlaneGeometry(w, h), new MeshBasicNodeMaterial({ color: (color.isColor ? color.clone() : new Color(color)).multiplyScalar(power) })); c.position.copy(at); c.lookAt(0, 0, 0); s.add(c); owned.push(c) }
+  const s = new Scene(), { key, fill } = t.room, avg = new Color(...wall), dim = new Color(fill).lerp(new Color(0xfff0e0), .5).multiplyScalar(.3), walls = new Mesh(new BoxGeometry(8, 5, 8), new MeshBasicMaterial({ side: BackSide, color: dim.lerp(avg, .35) })), owned = [walls]
+  const card = (w, h, at, color, power) => { const c = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: (color.isColor ? color.clone() : new Color(color)).multiplyScalar(power) })); c.position.copy(at); c.lookAt(0, 0, 0); s.add(c); owned.push(c) }
   s.add(walls)
   const [az, el] = L.key
   for (const e of [-1, 1]) for (const y of [-13, 14]) card(1.2, 1.3, toward([az + e * 11, Math.max(12, el + y)]).multiplyScalar(3.6), key, 8.5)
@@ -70,13 +66,4 @@ export function surroundings(t, L, wall) {
   card(5, 5, new Vector3(0, 2.4, 0), 0xfff4e6, .7)
   card(6, 6, new Vector3(0, -2.4, 0), L.ground ?? 0x7a5a3e, .55)
   return { scene: s, dispose() { for (const m of owned) { m.geometry.dispose(); m.material.dispose() } } }
-}
-
-/** ?film only: a wide lens that keeps the dish sharp, a trace of bloom, darker corners and grain. */
-export function filmLook(renderer, scene, camera) {
-  const shot = pass(scene, camera, { samples: 4 }), focus = uniform(1), depth = uniform(1), wide = uniform(1.6), beat = uniform(0)
-  const lens = dof(shot.getTextureNode(), shot.getViewZNode(), focus, depth, wide), lit = lens.add(bloom(lens.min(vec4(2.4)), .16, .55, 1.05))
-  const c = screenUV.sub(.5).mul(vec2(1, .9)), dark = smoothstep(.36, .86, c.length()).mul(.55).oneMinus(), g = fract(dot(screenCoordinate.xy.add(beat), vec2(.06711056, .00583715)).fract().mul(52.9829189)).sub(.5)
-  const pipeline = new RenderPipeline(renderer); pipeline.outputNode = lit.mul(dark).mul(g.mul(.045).add(1))
-  return { render(d, r) { focus.value = d; depth.value = r; beat.value = (beat.value + 5.588238) % 97; pipeline.render() }, wide, dispose() { pipeline.dispose() } }
 }

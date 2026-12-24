@@ -154,6 +154,16 @@ cake.age({ days: 9, temp: 20, humidity: .9, covered: true })
 renderer.render(scene, camera)                      // your loop, or a single frame
 ```
 
+That is for `WebGPURenderer`, on WebGPU or WebGL 2. With the plain `THREE.WebGLRenderer`, import the same names from `foodsjs/webgl`. [What differs](https://github.com/maxliebscher/FoodsJS/blob/main/docs/api.md#webglrenderer).
+
+For a full dining room, build each dish once and place copies in three levels of detail:
+
+```js
+const near = cake.instantiate(closeSeats)                    // [{ id, matrix }]
+const far = cake.instantiate(otherSeats, { lod: 'far' })     // less than a tenth of the triangles
+scene.add(near.group, far.group)
+```
+
 Your application owns the renderer, camera and clock. FoodsJS starts no loop. The smallest complete page is [examples/minimal.js](https://github.com/maxliebscher/FoodsJS/blob/main/examples/minimal.js), the full interface is in [docs/api.md](https://github.com/maxliebscher/FoodsJS/blob/main/docs/api.md).
 
 ## Cost
@@ -177,7 +187,7 @@ The showcase draws only when something changes, at most 30 times a second, and s
 
 To run it yourself, clone the repository, then `npm install` and `npm run dev`.
 
-**Prepare** and **Let it stand** open the time slider and **Space** plays it. The region menu narrows the timeline. Arrow keys change the table, **Esc** returns to the whole table and **H** hides the controls. The address always holds the current view. The interface speaks English and German. Add `&gpu` for native WebGPU.
+**Prepare** and **Let it stand** open the time slider and **Space** plays it. The region menu narrows the timeline. Arrow keys change the table, **Esc** returns to the whole table and **H** hides the controls. The address always holds the current view. The interface speaks English and German. Add `&gpu` for native WebGPU, `&gl` for the plain `WebGLRenderer`, or `&lod=far` for the lightest meshes.
 
 The trailer is filmed in the same lab. `node tools/trailer.mjs` renders it again, including the soundtrack, which is synthesized in [tools/score.mjs](https://github.com/maxliebscher/FoodsJS/blob/main/tools/score.mjs).
 

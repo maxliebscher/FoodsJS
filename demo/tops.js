@@ -1,39 +1,10 @@
-import { BufferAttribute, BufferGeometry, CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardNodeMaterial, NoColorSpace, RepeatWrapping, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector2 } from 'three/webgpu'
-import { abs, attribute, cross, dFdx, dFdy, dot, clamp as tclamp, mix as tmix, normalView, normalize, positionView, positionWorld, sign, texture, uniform, varying, vec2 } from 'three/tsl'
+import { BufferAttribute, BufferGeometry, CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat, SRGBColorSpace, UnsignedByteType } from 'three'
 import { TAU, clamp, mix, noise, shade, smooth, stream } from '../src/math.js'
 import { blob, canvas, css, detail, disc, mottle, path } from './brush.js'
 
 const mod = (x, n) => ((x % n) + n) % n
 /** Height above the ground colour, roughness, metal. */
 const relief = (h, rough, metal = 0) => css([h, rough, metal])
-
-// ---- Material ----------------------------------------------------------------
-/** One lit material for every table top. Tables only swap its textures and numbers. */
-export function topMaterial() {
-  const blank = new DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1, RGBAFormat, UnsignedByteType); blank.needsUpdate = true
-  const u = { span: uniform(new Vector2(1, 1)), tile: uniform(20), bump: uniform(.5), grit: uniform(.6), gloss: uniform(.2), lift: uniform(.001), texel: uniform(.001), seat: uniform(new Vector2(1, 0)) }
-  const m = varying(attribute('metres', 'vec2')), tone = varying(attribute('tone', 'vec4')), at = vec2(m.x.div(u.span.x).add(.5), m.y.div(u.span.y).negate().add(.5))
-  const map = texture(blank, at), aux = texture(blank, at), fine = texture(blank, m.mul(u.tile)), seat = texture(blank, vec2(positionWorld.x.div(u.seat.x).add(.5), positionWorld.z.sub(u.seat.y).div(u.seat.x).add(.5)))
-  const e = vec2(u.texel.div(u.span.x), u.texel.div(u.span.y)), hx = aux.sample(at.add(vec2(e.x, 0))).x.sub(aux.sample(at.sub(vec2(e.x, 0))).x), hy = aux.sample(at.sub(vec2(0, e.y))).x.sub(aux.sample(at.add(vec2(0, e.y))).x)
-  const plain = tone.w, body = plain.oneMinus()
-  const slope = vec2(hx, hy).mul(u.lift).div(u.texel.mul(2)).mul(body).add(fine.xy.sub(.5).mul(u.bump))
-  const sx = dFdx(positionView), sy = dFdy(positionView), r1 = cross(sy, normalView), r2 = cross(normalView, sx), det = dot(sx, r1)
-  const g = r1.mul(dot(slope, dFdx(m))).add(r2.mul(dot(slope, dFdy(m)))).mul(sign(det))
-  const material = new MeshStandardNodeMaterial({ side: 2 })
-  material.name = 'demo.top'
-  material.normalNode = normalize(normalView.mul(abs(det)).sub(g))
-  // Dishes darken what they stand on: tight at the foot, wide around them.
-  const under = seat.x.mul(.62).oneMinus().mul(seat.y.mul(.38).oneMinus())
-  material.colorNode = tmix(map.rgb, tone.rgb, plain).mul(fine.z.sub(.5).mul(u.grit).add(1)).mul(tmix(tone.x, 1, plain)).mul(under)
-  material.roughnessNode = tclamp(tmix(aux.y, .7, plain).add(fine.w.sub(.5).mul(u.gloss)), .04, 1)
-  material.metalnessNode = aux.z.mul(body)
-  material.aoNode = under
-  return {
-    material,
-    set(top, shadeMap, size, cz) { map.value = top.map; aux.value = top.aux; fine.value = top.fine; seat.value = shadeMap; u.span.value.set(...top.span); u.seat.value.set(size, cz); u.texel.value = top.span[0] / top.aux.image.width; for (const k of ['tile', 'bump', 'grit', 'gloss', 'lift']) u[k].value = top.o[k] },
-    clear() { map.value = aux.value = fine.value = seat.value = blank }
-  }
-}
 
 // ---- Shapes ------------------------------------------------------------------
 class Shell {

@@ -5,7 +5,7 @@ const args = process.argv.slice(2), gpu = args.some(a => /[?:&]gpu/.test(a)), { 
 try {
   let open
   for (const arg of args) {
-    const cut = arg.indexOf(':'), name = arg.slice(0, cut), query = arg.slice(cut + 1), native = /(^|&)gpu/.test(query)
+    const cut = arg.indexOf(':'), name = arg.slice(0, cut), query = arg.slice(cut + 1), native = query.match(/(^|&)(gpu|gl)(?=&|$)/)?.[2] ?? ''
     if (open !== native) {
       for (let i = 0; ; i++) { await page.goto(url + '?' + query); try { await page.waitForSelector('body[data-ready=true]', { timeout: 40000 }); break } catch (e) { if (i > 1) throw e } }
       open = native

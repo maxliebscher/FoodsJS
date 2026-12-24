@@ -1,10 +1,9 @@
-import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh, MeshBasicNodeMaterial, MirroredRepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu'
-import { attribute, dot, fract, mix as tmix, screenCoordinate, texture, uniform, varying, vec2, vec3 } from 'three/tsl'
+import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh, MirroredRepeatWrapping, RGBAFormat, UnsignedByteType } from 'three'
 import { Mesher } from '../src/mesher.js'
 import { TAU, clamp, mix, noise, smooth, stream } from '../src/math.js'
 import { Backdrop, lin } from './brush.js'
 import { sets } from './scenery.js'
-import { buildTop, topMaterial } from './tops.js'
+import { buildTop } from './tops.js'
 import { props } from './props.js'
 
 const F = -.76
@@ -12,16 +11,6 @@ const F = -.76
 export const measure = t => t.size ? { W: t.size[0], D: t.size[1], cz: 0, far: Math.max(t.size[0] * 1.48, t.size[1] * 2) } : t.wide ? { W: 1.62, D: 1.3, cz: .08, far: 2.2 } : { W: 1.28, D: 1.02, cz: .02, far: t.lean ? 1.3 : 1.72 }
 export const setOf = t => ({ ...sets[t.room.wall], ...{ light: { ...sets[t.room.wall].light, ...t.room.light } } })
 
-/** The painted surround is unlit: its light is in the paint. Vertex colours carry floor and flames. */
-function backdropMaterial() {
-  const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true
-  const level = uniform(1), at = varying(attribute('sheet', 'vec3')), own = varying(attribute('glow', 'vec3')), map = texture(blank, at.xy)
-  const material = new MeshBasicNodeMaterial(); material.name = 'demo.backdrop'
-  // A trace of grain keeps long gradients from banding.
-  const g = fract(dot(screenCoordinate.xy, vec2(.06711056, .00583715)).fract().mul(52.9829189)).sub(.5)
-  material.colorNode = tmix(map.rgb.mul(level), own, at.z).mul(g.mul(.05).add(1)).add(g.mul(.0016))
-  return { material, set(tex, k) { map.value = tex; level.value = k }, clear() { map.value = blank } }
-}
 function paintSet(t, S) {
   const P = new Backdrop(t.year + 9100); P.year = t.year; P.id = t.id; P.drop = S.drop ?? 0
   S.paint(P)
@@ -60,8 +49,8 @@ function surround(P, S, { W, D, cz }, flames) {
 
 let shared
 /** Table top, what lies at its edge and the set around it. Three draws, all of them small. */
-export function room(pantry, table, dishes, aniso = 8) {
-  shared ??= { top: topMaterial(), back: backdropMaterial() }
+export function room(kit, pantry, table, dishes, aniso = 8) {
+  shared ??= { top: kit.topMaterial(), back: kit.backdropMaterial() }
   const box = measure(table), { W, D, cz } = box, r = stream(table.year + 9000), S = setOf(table), size = Math.max(W, D), foot = footprint(dishes, size, cz)
   const m = new Mesher({ seed: table.year + 5000 }), flames = props(m, table, { W, D, cz, r, foot })
   const shade = seat(foot, size), top = buildTop(table, box, aniso)

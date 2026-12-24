@@ -1,4 +1,4 @@
-import { Data3DTexture, LinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu'
+import { Data3DTexture, LinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three'
 import { noise, stream } from './math.js'
 
 // Two tiling volumes hold value and slope together. The shader reads a bump

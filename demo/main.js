@@ -1,8 +1,12 @@
-import { ACESFilmicToneMapping, AgXToneMapping, Box3, Color, Group, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Sphere, Vector2, Vector3, WebGPURenderer } from 'three/webgpu'
+import { ACESFilmicToneMapping, AgXToneMapping, Box3, Color, Group, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { age, buildFood, createPantry, createSteam, describeFood, kinds, planFood, regions, tables } from '../src/index.js'
+import { buildFood } from '../src/dish.js'
+import { age } from '../src/kitchen.js'
+import { describeFood, kinds, planFood, regions } from '../src/plan.js'
+import { levelNames } from '../src/simplify.js'
+import { tables } from '../src/tables.js'
 import { room, measure } from './room.js'
-import { filmLook, lightRig, surroundings } from './light.js'
+import { lightRig, surroundings } from './light.js'
 import { panel } from './panel.js'
 import { intro } from './intro.js'
 
@@ -23,20 +27,21 @@ if (params.has('clean')) document.body.classList.add('clean')
 
 const canvas = $('stage'), fail = text => { $('error').hidden = false; $('error').textContent = text; $('intro')?.remove() }
 const opening = intro({ params, lang: state.lang, table: tables.find(t => t.id === state.table) })
-let renderer
+// ?gl draws with THREE.WebGLRenderer and loads no TSL. Without it WebGPURenderer draws on WebGL 2, with ?gpu on WebGPU.
+const plain = params.has('gl')
+let kit, renderer, backend
 try {
-  renderer = new WebGPURenderer({ canvas, antialias: true, forceWebGL: !params.has('gpu') })
-  // Without a context init() neither resolves nor rejects, the error only shows up as an unhandled one.
-  await Promise.race([renderer.init(), new Promise((_, no) => addEventListener('unhandledrejection', e => no(e.reason), { once: true }))])
+  if (plain) kit = await import('./gl.js')
+  else kit = await import('./gpu.js');
+  ({ renderer, backend } = await kit.createRenderer(canvas, params))
 } catch (e) { fail('WebGL 2 / WebGPU: ' + e.message); throw e }
-const backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2'
 renderer.toneMapping = { agx: AgXToneMapping, neutral: NeutralToneMapping }[params.get('tone')] ?? ACESFilmicToneMapping
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = PCFShadowMap
 const scene = new Scene(), camera = new PerspectiveCamera(27, 1, .03, 12), controls = new OrbitControls(camera, canvas)
 controls.enableDamping = false; controls.minDistance = .12; controls.maxDistance = 5; controls.maxPolarAngle = 1.5; controls.enablePan = true; controls.zoomSpeed = .8
-const rig = lightRig(scene)
-const pantry = createPantry({ capacity: 2048 }), pmrem = new PMREMGenerator(renderer), served = new Group()
+const rig = lightRig(scene, kit)
+const pantry = kit.createPantry({ capacity: 2048 }), pmrem = new kit.PMREMGenerator(renderer), served = new Group()
 scene.add(served)
 
 let set, drawn = {}, frames = 0, queued = 0, lastFrame = 0, playing = false, playFrom = 0, steamOn = params.has('steam') || params.has('film'), clock = 0, drawing = false
@@ -56,16 +61,17 @@ function invalidate() {
     lastFrame = now
     tick(dt)
     draw()
-    frames++; drawn = { draws: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }
+    frames++; drawn = { draws: renderer.info.render.drawCalls ?? renderer.info.render.calls, triangles: renderer.info.render.triangles }
     if (playing || flight || steamOn || opening.running) invalidate()
   })
 }
 // ?film is for recording: depth of field, bloom, grain. Everything else draws straight to the screen.
 let film
-const filming = () => params.has('film')
+const filming = () => kit.filmLook && params.has('film')
 function draw() {
+  if (plain) renderer.info.reset()
   if (!filming()) return renderer.render(scene, camera)
-  film ??= filmLook(renderer, scene, camera)
+  film ??= kit.filmLook(renderer, scene, camera)
   const d = camera.position.distanceTo(controls.target)
   film.render(d, d * (state.dish ? .42 : .7))
 }
@@ -116,26 +122,28 @@ const lay = () => { for (const _ of laying()); }
 /** Builds the table and yields after each dish, so the first start can paint in between. */
 function* laying() {
   set?.dispose()
-  const t = table(), items = state.solo && state.dish ? [t.items.find(i => i[0] === state.dish && i[5]) ?? [state.dish, 0, 0, .2]] : t.items, detail = params.get('detail') ?? 'near'
+  const t = table(), items = state.solo && state.dish ? [t.items.find(i => i[0] === state.dish && i[5]) ?? [state.dish, 0, 0, .2]] : t.items, lod = levelNames.includes(params.get('lod')) ? params.get('lod') : 'near'
   const seen = {}, rows = []
   // Only some dishes can be eaten up.
   const leave = (kind, left) => Math.max(left, describeFood(kind).clears ? 0 : .1)
   for (const [kind, x, z, turn = 0, left = 1, y = 0] of items) {
     const copy = seen[kind] = (seen[kind] ?? 0) + 1, base = planFood(kind)
-    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: state.left < 1 && (kind === state.dish || !state.dish) ? leave(kind, state.left) : state.solo ? 1 : left }, { pantry, detail })
+    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: state.left < 1 && (kind === state.dish || !state.dish) ? leave(kind, state.left) : state.solo ? 1 : left }, { pantry })
     dish.group.position.set(x, y, z); dish.group.rotation.y = turn
     served.add(dish.group)
     rows.push({ kind, dish })
     yield rows.length / items.length
   }
-  const place = room(pantry, t, rows.map(r => r.dish), Math.min(8, renderer.getMaxAnisotropy()))
+  const place = room(kit, pantry, t, rows.map(r => r.dish), Math.min(8, (renderer.getMaxAnisotropy?.() ?? renderer.capabilities.getMaxAnisotropy())))
+  // The shade under a dish is read off its full shape.
+  for (const r of rows) r.dish.setLod(lod)
   scene.add(place.mesh)
   const sky = surroundings(t, place.light, place.wall), env = pmrem.fromScene(sky.scene, .03)
   sky.dispose()
   scene.environment = env.texture; scene.environmentIntensity = place.light.env; scene.background = new Color(0x050404)
   rig.set(t, place.light, Math.max(place.width, place.depth * 1.15) * .655, pantry, place.flame)
   const hot = rows.filter(r => describeFood(r.kind).hot).map(r => { const b = new Box3().setFromObject(r.dish.group); return { position: [r.dish.group.position.x, b.max.y * .7, r.dish.group.position.z], size: describeFood(r.kind).size } })
-  const steam = hot.length ? createSteam(hot) : null
+  const steam = hot.length ? kit.createSteam(hot) : null
   if (steam) { steam.mesh.visible = steamOn; steam.time = clock; scene.add(steam.mesh) }
   set = { rows, steam, report: null, dispose() { for (const r of rows) r.dish.dispose(); place.dispose(); env.dispose(); steam?.dispose() } }
   if (state.dish && !chosen()) state.dish = null
@@ -150,7 +158,7 @@ function address() {
   if (state.mode === 'cook') { q.set('method', state.method); q.set('temp', state.temp); q.set('minutes', Math.round(state.minutes)) }
   if (state.left < 1) q.set('left', state.left.toFixed(2))
   if (state.seed) q.set('seed', state.seed)
-  for (const k of ['gpu', 'clean', 'solo', 'detail', 'film', 'tone']) if (params.has(k)) q.set(k, params.get(k))
+  for (const k of ['gpu', 'gl', 'clean', 'solo', 'lod', 'film', 'tone']) if (params.has(k)) q.set(k, params.get(k))
   if (state.lang !== 'en') q.set('lang', state.lang)
   history.replaceState(null, '', '?' + q)
 }
