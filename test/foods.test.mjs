@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Matrix4 } from 'three/webgpu'
 import { Mesher } from '../src/mesher.js'
 import { dishes } from '../src/dishes.js'
 import { kinds, planFood, checkPlan, fitsYear, describeFood, regions } from '../src/plan.js'
@@ -130,4 +131,23 @@ test('a cut body ends at the plane and is closed there', () => {
   for (let i = 0; i < p.length; i += 3) x.push(p[i])
   assert.ok(Math.max(...x) < .0101 && Math.min(...x) < -.029)
   assert.ok(x.filter(v => Math.abs(v - .01) < 1e-5).length > 20)
+})
+test('copies of a dish share its geometry and answer to their ids', () => {
+  const pantry = createPantry(), dish = buildFood(planFood('champagne'), { pantry }), used = pantry.used
+  const place = i => { const m = new Matrix4().makeTranslation(i, 0, 0); return i % 2 ? m : m.toArray() }
+  const batch = dish.instantiate(Array.from({ length: 300 }, (_, i) => ({ id: `seat-${i}`, matrix: place(i) })))
+  assert.equal(pantry.used, used)
+  assert.equal(batch.group.children.length, 2 * dish.group.children.length)
+  assert.ok(batch.group.children.every(c => c.count <= 256 && dish.group.children.some(m => m.geometry === c.geometry)))
+  const last = batch.group.children.at(-1), at = new Matrix4()
+  assert.equal(batch.idAt(last, 43), 'seat-299')
+  assert.equal(batch.idAt(dish.group.children[0], 0), undefined)
+  batch.setMatrix('seat-299', new Matrix4().makeTranslation(0, 7, 0)); last.getMatrixAt(43, at)
+  assert.equal(at.elements[13], 7)
+  assert.throws(() => batch.setMatrix('nobody', at), RangeError)
+  assert.throws(() => dish.instantiate([]), RangeError)
+  assert.throws(() => dish.instantiate([{ id: 'a', matrix: at }, { id: 'a', matrix: at }]), RangeError)
+  batch.dispose(); batch.dispose(); dish.dispose()
+  assert.equal(pantry.used, 0)
+  assert.throws(() => dish.instantiate([{ id: 'a', matrix: at }]), /disposed/)
 })

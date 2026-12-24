@@ -1,4 +1,4 @@
-import type { Group } from 'three/webgpu'
+import type { Group, Matrix4, Object3D } from 'three/webgpu'
 import type { FoodPlan, FoodState } from './plan.js'
 import type { AgeOptions, CookOptions, CookResult } from './kitchen.js'
 import type { Pantry } from './pantry.js'
@@ -21,6 +21,16 @@ export interface BuildOptions {
   detail?: 'near' | 'far'
   shadows?: boolean
 }
+export interface FoodCopy { id: string; matrix: Matrix4 | readonly number[] }
+export interface FoodBatch {
+  readonly group: Group
+  readonly ids: readonly string[]
+  /** The copy a raycast hit, from `hit.object` and `hit.instanceId`. */
+  idAt(mesh: Object3D, index: number): string | undefined
+  setMatrix(id: string, matrix: Matrix4 | readonly number[]): void
+  /** The dish keeps its geometry, so dispose batches before the dish. */
+  dispose(): void
+}
 export interface Dish {
   readonly plan: FoodPlan
   /** Metres, resting on y = 0. */
@@ -36,6 +46,8 @@ export interface Dish {
   age(options: AgeOptions & { days: number }, part?: string): Dish
   /** Absolute, from raw. Returns the least finished part. */
   cook(options: CookOptions, part?: string): CookResult & { part: string }
+  /** Many copies of this dish in one draw call per 256. They share its state. */
+  instantiate(rows: readonly FoodCopy[]): FoodBatch
   dispose(): void
 }
 export function buildFood(plan: FoodPlan | string, options: BuildOptions): Dish

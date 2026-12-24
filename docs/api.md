@@ -28,7 +28,16 @@ A plain JSON object, safe to store or send. `left` is the share still on the pla
 | `setState({ cook, brown, mould, wilt, rot, wet, dust }, part?)` | Direct control. All 0 to 1, `brown` 0 to 3 |
 | `getState(part?)` | Copy of the current state |
 | `slots`, `triangles` | Cost of this dish |
+| `instantiate([{ id, matrix }])` | Copies of this dish for a banquet, one draw call per 256. They share its state, so `cook` and `age` change every copy |
 | `dispose()` | Frees geometry and slots |
+
+`instantiate` returns `{ group, ids, idAt(mesh, index), setMatrix(id, matrix), dispose() }`. `idAt(hit.object, hit.instanceId)` names the copy a raycast hit. Dispose batches before the dish they came from.
+
+```js
+const roast = buildFood(planFood('lambmint'), { pantry })
+const hall = roast.instantiate(seats.map((s, i) => ({ id: `seat-${i}`, matrix: s.matrix })))
+scene.add(hall.group)                               // roast.group itself need not be shown
+```
 
 After a change of state, render a frame. If your shadow map is static, set `needsUpdate`, because food rises and shrivels.
 
