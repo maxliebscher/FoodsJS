@@ -25,6 +25,8 @@ export interface Dish {
   readonly plan: FoodPlan
   /** Metres, resting on y = 0. */
   readonly group: Group
+  /** The box the dish fills in its own frame, in metres. Its origin stands on the table top. */
+  readonly footprint: Readonly<{ minX: number; maxX: number; minZ: number; maxZ: number; height: number }>
   readonly parts: readonly string[]
   readonly slots: number
   readonly triangles: number

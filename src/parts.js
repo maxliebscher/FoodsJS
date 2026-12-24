@@ -159,6 +159,13 @@ export function gugelhupf(m, { r = .1, h = .095, left = 1, tint = 0xa35f24, flut
   m.sheet({ nu: Math.round(flutes * 8 * left), nv: 24, wrap: full, skin, tint, heat: .7, flip: true, f: (u, v) => at(u * a1, 1 - v) })
   if (!full) for (const a of [0, a1]) m.sheet({ nu: 20, nv: 10, wrap: false, ...cut, f: (u, v) => { const p = at(a, u), k = 1 - v; const c = r * .6; return [Math.cos(a) * mix(c, Math.hypot(p[0], p[2]), .02 + .98 * Math.max(k, 0)), p[1] * k, Math.sin(a) * mix(c, Math.hypot(p[0], p[2]), .02 + .98 * k)] } })
 }
+/** Turned-out jelly, fluted by its mould. `tint` is fn(v) from the plate to the crown. */
+export function jellymould(m, { r = .054, h = .062, left = 1, flutes = 12, tint = () => 0xa81c24 } = {}) {
+  const full = left > .995, a1 = TAU * clamp(left, .06, 1), k = r / .054, H = h / .062
+  const at = (a, v) => { const t = Math.min(1, v * 1.35), R = v < .74 ? .054 * (1 - .3 * t) * (1 + .1 * Math.cos(a * flutes) * (1 - .25 * t)) : .0378 * (1 + .075 * Math.cos(a * flutes)) * (1 - (v - .74) / .26), y = v < .74 ? .062 * Math.sin(t * Math.PI / 2) ** .8 : .062 + .004 * Math.sin((v - .74) / .26 * Math.PI) - .006 * clamp((v - .9) / .1); return [R * k, y * H] }
+  m.sheet({ nu: Math.max(12, Math.round(96 * left)), nv: 40, wrap: full, skin: 'jelly', flip: true, tint: (u, v) => tint(v), f: (u, v) => { const a = u * a1, [R, y] = at(a, v); return [Math.cos(a) * R, y, Math.sin(a) * R] } })
+  if (!full) for (const a of [0, a1]) m.sheet({ nu: 14, nv: 26, wrap: false, skin: 'jelly', tint: (u, v) => tint(v), flip: a > 0, f: (u, v) => { const [R, y] = at(a, v); return [Math.cos(a) * R * u, y, Math.sin(a) * R * u] } })
+}
 export const wheel = (m, { r = .12, h = .07, left = .8, tint = 0xc08f3e, paste = 0xf0cf74, holes = 0 } = {}) => m.at([0, 0, 0], () => {
   const w = round(m, { r, left, edge: .01, wobble: .012, layers: [{ h, skin: 'cheese', tint: paste }], side: { skin: 'rind', tint }, top: { skin: 'rind', tint } })
   if (holes && left < 1) for (const a of [w.a0, w.a1]) for (let i = 0; i < holes; i++) { const k = m.r.range(.2, .9) * r, y = m.r.range(.2, .8) * h, q = m.r.range(.004, .009); m.along([Math.cos(a) * k, y, Math.sin(a) * k], [-Math.sin(a) * (a ? 1 : -1), 0, Math.cos(a) * (a ? 1 : -1)], () => m.ball([q, .0006, q], { seg: 14, skin: 'cheese', tint: shade(paste, .62) })) }

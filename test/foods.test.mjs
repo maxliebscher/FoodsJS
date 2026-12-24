@@ -86,3 +86,48 @@ test('stores keep, and what hangs has a loop to hang by', () => {
   assert.ok(tables.every(t => t.items.every(([k, , , , , y = 0]) => !!y === !!describeFood(k).hangs)))
   assert.notDeepEqual(mesh('farmloaf', 'near', .5).body.position.length, mesh('farmloaf').body.position.length)
 })
+
+const clearing = kinds.filter(kind => describeFood(kind).clears)
+test('a dish that clears goes from served to an empty plate', () => {
+  assert.ok(clearing.length > 40)
+  const pantry = createPantry()
+  for (const kind of clearing) {
+    const eaten = [1, .5, .05, 0].map(left => {
+      const m = new Mesher({ seed: 7, detail: 'near' })
+      dishes[kind].build(m, { left })
+      let r = 0, lo = 1, hi = 0, food = 0, level = 0
+      for (const p of [m.body.position, m.glass.position]) for (let i = 0; i < p.length; i += 3) { if (![p[i], p[i + 1], p[i + 2]].every(Number.isFinite)) assert.fail(`${kind} breaks at ${left}`); r = Math.max(r, Math.hypot(p[i], p[i + 2])); lo = Math.min(lo, p[i + 1]); hi = Math.max(hi, p[i + 1]) }
+      assert.ok(lo > -.004 && lo < .006 && hi < (dishes[kind].tall ?? .3), `${kind} leaves the table at ${left}: ${lo} ${hi}`)
+      assert.ok(r < dishes[kind].size + .045, `${kind} is wider than it says at ${left}: ${r}`)
+      // Volume is hard to come by here, the area of the food is a fair stand-in.
+      for (const { position: q, index, food: tag } of [m.body, m.glass]) for (let i = 0; i < index.length; i += 3) {
+        if (m.items[tag[index[i] * 3]].stuff === 'ware') continue
+        const [a, b, c] = [0, 1, 2].map(k => index[i + k] * 3), u = [0, 1, 2].map(k => q[b + k] - q[a + k]), v = [0, 1, 2].map(k => q[c + k] - q[a + k])
+        level = Math.max(level, q[a + 1])
+        food += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
+      }
+      // Foam clings to the wall, so a drink is judged by how high it stands.
+      return describeFood(kind).course === 'drink' ? level : food
+    })
+    // Oysters leave their shells.
+    assert.ok(eaten[1] < eaten[0] && eaten[3] < eaten[1] && eaten[3] < eaten[0] * (kind === 'oysters' || describeFood(kind).course === 'drink' ? 1 : .8), `${kind} does not get less: ${eaten}`)
+    // Even an empty plate can stand, be cooked and be cleared away.
+    const dish = buildFood(planFood(kind, { left: 0 }), { pantry })
+    dish.age({ days: 3, temp: 20 }); dish.cook({ method: 'bake', temp: 180, minutes: 5 }); dish.dispose()
+  }
+  assert.equal(pantry.used, 0)
+})
+
+test('the footprint is measured where the dish stands', () => {
+  const pantry = createPantry(), { footprint: f } = buildFood(planFood('lambmint'), { pantry })
+  assert.ok(Math.abs(f.maxX + f.minX) < .004 && f.maxX > .12 && f.maxX < .14 && f.height > .03 && f.height < .06)
+})
+
+test('a cut body ends at the plane and is closed there', () => {
+  const m = new Mesher({ seed: 7, detail: 'near' })
+  m.item('ball', 'cheese', () => m.cut([.01, 0, 0], [1, 0, 0], { skin: 'cheese', tint: 0xffffff }, () => m.ball(.03, { skin: 'rind', tint: 0 })))
+  const p = m.body.position, x = []
+  for (let i = 0; i < p.length; i += 3) x.push(p[i])
+  assert.ok(Math.max(...x) < .0101 && Math.min(...x) < -.029)
+  assert.ok(x.filter(v => Math.abs(v - .01) < 1e-5).length > 20)
+})

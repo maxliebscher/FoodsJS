@@ -12,7 +12,7 @@ export function panel({ state, tables, regions, climates, actions, backend, desc
   const play = el('button', { className: 'play', onclick: actions.play })
   const select = (keys, key) => el('select', { onchange: e => actions.set({ [key]: e.target.value }) }, ...keys.map(k => el('option', { value: k })))
   const where = select(Object.keys(climates), 'climate'), how = select(['bake', 'roast', 'fry', 'grill', 'boil', 'steam', 'smoke'], 'method')
-  const heat = el('input', { type: 'range', min: 80, max: 320, step: 10, oninput: () => actions.set({ temp: +heat.value }) }), heatOut = el('output'), left = el('input', { type: 'range', min: .1, max: 1, step: .05, onchange: () => actions.set({ left: +left.value }) })
+  const heat = el('input', { type: 'range', min: 80, max: 320, step: 10, oninput: () => actions.set({ temp: +heat.value }) }), heatOut = el('output'), left = el('input', { type: 'range', min: 0, max: 1, step: .05, onchange: () => actions.set({ left: +left.value }) })
   const label = (key, ...kids) => el('label', { className: 'field' }, el('span', { 'data-w': key }), ...kids), whereF = label('climate', where), howF = label('method', how), heatF = label('temp', heat, heatOut), leftF = label('left', left)
   const back = el('button', { onclick: actions.overview }), vapour = el('button', { onclick: actions.steam }), again = el('button', { onclick: () => actions.set({ seed: (state.seed + 1) % 10000 }) })
   const link = el('button', { onclick: async () => { try { await navigator.clipboard.writeText(location.href); link.textContent = w('copied'); setTimeout(sync, 1400) } catch { link.textContent = location.search } } }), lang = el('button', { onclick: actions.lang })
@@ -51,8 +51,10 @@ export function panel({ state, tables, regions, climates, actions, backend, desc
     if (at !== state.table || area !== state.region) { at = state.table; area = state.region; years[tables.indexOf(t)].scrollIntoView({ block: 'nearest', inline: 'center' }) }
     edges()
     back.disabled = !state.dish; vapour.setAttribute('aria-pressed', steam())
+    const clears = state.dish ? describe(state.dish).clears : false
+    left.min = clears ? 0 : .1
     const cook = state.mode === 'cook', served = state.mode === 'served'
-    run.hidden = served; howF.hidden = heatF.hidden = !cook; whereF.hidden = state.mode !== 'wait'; leftF.hidden = !served || !cuts.has(state.dish)
+    run.hidden = served; howF.hidden = heatF.hidden = !cook; whereF.hidden = state.mode !== 'wait'; leftF.hidden = !served || !(cuts.has(state.dish) || clears)
     slider.max = cook ? 150 : 45; slider.value = cook ? state.minutes : state.days; slider.setAttribute('aria-label', w(state.mode))
     const n = Math.floor(state.days)
     out.textContent = cook ? `${Math.round(state.minutes)} ${w('min')}${report() ? ` · ${w('core')} ${Math.round(report().core)} °C` : ''}` : L === 'de' ? `${n} ${n === 1 ? 'Tag' : 'Tage'}` : `${n} ${n === 1 ? 'day' : 'days'}`

@@ -48,13 +48,16 @@ export function buildFood(plan, { pantry, detail = 'near', shadows = true } = {}
     // Pieces of the same dish never spoil in step.
     return { name: it.name, stuff: it.stuff, slot: slots[i], luck: .75 + .5 * (hash(plan.seed + it.name + i) / 4294967296), state: { ...freshState, rise: f.rise, dust: recipe.dust?.[it.name] ?? 0 } }
   })
+  // What the dish covers on the table, ware included.
+  const lo = [0, 1, 2].map(c => Math.min(...m.items.map(i => i.lo[c]))), hi = [0, 1, 2].map(c => Math.max(...m.items.map(i => i.hi[c])))
+  const footprint = Object.freeze({ minX: lo[0], maxX: hi[0], minZ: lo[2], maxZ: hi[2], height: hi[1] })
   const names = [...new Set(parts.filter(p => p.stuff !== 'ware').map(p => p.name))]
   let disposed = false
   const live = () => { if (disposed) throw new Error('Dish is disposed') }
   const select = name => { if (name !== undefined && !names.includes(name)) throw new RangeError(`${plan.kind} has no part ${name}`); return parts.filter(p => p.stuff !== 'ware' && (name === undefined || p.name === name)) }
   const put = (p, s) => { Object.assign(p.state, s); pantry.state(p.slot, p.state) }
   const dish = {
-    plan, group, parts: names, slots: slots.length, triangles: meshes.reduce((n, x) => n + x.geometry.index.count / 3, 0),
+    plan, group, footprint, parts: names, slots: slots.length, triangles: meshes.reduce((n, x) => n + x.geometry.index.count / 3, 0),
     /** Absolute values, for the whole dish or one named part. */
     setState(state, part) { live(); checkState(state); for (const p of select(part)) put(p, state); return dish },
     getState(part) { return { ...select(part)[0].state } },

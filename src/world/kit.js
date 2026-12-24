@@ -49,7 +49,8 @@ export const coconut = (m, r = .048, whole = false) => {
 }
 export const mango = (m, { r = .032, tint = 0xe8a52c, blush = 0xb43c26 } = {}) => m.at([0, r * .85, 0], { ry: m.r() * 6 }, () => { const s = m.r() * 9; m.ball([r * 1.4, r * .88, r], { skin: 'peel', seg: 32, warp: .04, tint: (u, v, p) => blend(tint, p[0] > 0 ? blush : 0x7d9238, clamp(Math.abs(p[0]) / r * .7 + noise(p[0] * 40 + s, p[1] * 40, p[2] * 40) * .5 - .1)), shape: q => { q[2] += q[0] * q[0] * 5; return q } }) })
 export const teapot = (m, r = .05, look = 'celadon', { lid = true, tall = 1 } = {}) => { const s = typeof look === 'string' ? W.styles[look] : look, H = r * 1.55 * tall; ware(m, () => {
-  m.lathe([[0, .003], [r * .55, .001], [r * .6, .004], [r, H * .42], [r * .86, H * .78], [r * .45, H * .96], [r * .42, H]], { ...s, seg: 52, steps: 5 })
+  const body = [[0, .003], [r * .55, .001], [r * .6, .004], [r, H * .42], [r * .86, H * .78], [r * .45, H * .96], [r * .42, H]]
+  m.lathe(body, { ...s, seg: 52, steps: 5 }); W.lines(m, s, body, 4, -1, 52)
   if (lid) m.lathe([[r * .5, H * .955], [r * .46, H * .99], [r * .3, H * 1.09], [r * .1, H * 1.13], [r * .07, H * 1.17], [r * .13, H * 1.24], [0, H * 1.29]], { ...s, seg: 40, steps: 4 })
   m.tube([[-r * .8, H * .34, 0], [-r * 1.2, H * .46, 0], [-r * 1.42, H * .8, 0], [-r * 1.68, H * .98, 0]], v => r * (.21 - .12 * v), { ...s, seg: 14 })
   m.tube([[r * .82, H * .8, 0], [r * 1.35, H * .88, 0], [r * 1.5, H * .52, 0], [r * .9, H * .28, 0]], r * .075, { ...s, seg: 10 }) }) }

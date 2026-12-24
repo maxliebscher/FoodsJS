@@ -14,7 +14,7 @@ const state = {
   mode: ['served', 'cook', 'wait'].includes(params.get('mode')) ? params.get('mode') : 'served',
   days: num('days', 0, 0, 90), climate: params.get('climate') ?? 'kitchen',
   minutes: num('minutes', 45, 0, 240), method: params.get('method') ?? 'bake', temp: num('temp', 200, 60, 350),
-  left: num('left', 1, .1, 1), seed: num('seed', 0, 0, 9999), lang: params.get('lang') === 'de' ? 'de' : 'en',
+  left: num('left', 1, 0, 1), seed: num('seed', 0, 0, 9999), lang: params.get('lang') === 'de' ? 'de' : 'en',
   solo: params.has('solo'), region: regions.includes(params.get('region')) ? params.get('region') : 'all'
 }
 if (state.dish && !tables.find(t => t.id === state.table).items.some(i => i[0] === state.dish)) state.table = home(state.dish)
@@ -118,9 +118,11 @@ function* laying() {
   set?.dispose()
   const t = table(), items = state.solo && state.dish ? [t.items.find(i => i[0] === state.dish && i[5]) ?? [state.dish, 0, 0, .2]] : t.items, detail = params.get('detail') ?? 'near'
   const seen = {}, rows = []
+  // Only some dishes can be eaten up.
+  const leave = (kind, left) => Math.max(left, describeFood(kind).clears ? 0 : .1)
   for (const [kind, x, z, turn = 0, left = 1, y = 0] of items) {
     const copy = seen[kind] = (seen[kind] ?? 0) + 1, base = planFood(kind)
-    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: state.left < 1 && (kind === state.dish || !state.dish) ? state.left : state.solo ? 1 : left }, { pantry, detail })
+    const dish = buildFood({ ...base, seed: (base.seed + state.seed * 7919 + copy) >>> 0, left: state.left < 1 && (kind === state.dish || !state.dish) ? leave(kind, state.left) : state.solo ? 1 : left }, { pantry, detail })
     dish.group.position.set(x, y, z); dish.group.rotation.y = turn
     served.add(dish.group)
     rows.push({ kind, dish })
@@ -202,7 +204,7 @@ window.foodsLab = {
   /** For tools/film.js, which places the camera frame by frame. */
   stage: { scene, camera, controls, rig, state, actions, draw, treat, get set() { return set } },
   backend, renderer, tables, kinds,
-  async show(query) { for (const k of [...params.keys()]) params.delete(k); new URLSearchParams(query).forEach((v, k) => params.set(k, v)); Object.assign(state, { region: regions.includes(params.get('region')) ? params.get('region') : 'all', table: params.get('table') ?? state.table, dish: params.get('dish'), mode: params.get('mode') ?? 'served', days: num('days', 0, 0, 90), climate: params.get('climate') ?? 'kitchen', minutes: num('minutes', 45, 0, 240), method: params.get('method') ?? 'bake', temp: num('temp', 200, 60, 350), left: num('left', 1, .1, 1), solo: params.has('solo'), seed: num('seed', 0, 0, 9999) }); document.body.classList.toggle('clean', params.has('clean')); if (state.dish && !params.has('table')) state.table = home(state.dish); lay(); frame(true); ui.sync(); await wait() },
+  async show(query) { for (const k of [...params.keys()]) params.delete(k); new URLSearchParams(query).forEach((v, k) => params.set(k, v)); Object.assign(state, { region: regions.includes(params.get('region')) ? params.get('region') : 'all', table: params.get('table') ?? state.table, dish: params.get('dish'), mode: params.get('mode') ?? 'served', days: num('days', 0, 0, 90), climate: params.get('climate') ?? 'kitchen', minutes: num('minutes', 45, 0, 240), method: params.get('method') ?? 'bake', temp: num('temp', 200, 60, 350), left: num('left', 1, 0, 1), solo: params.has('solo'), seed: num('seed', 0, 0, 9999) }); document.body.classList.toggle('clean', params.has('clean')); if (state.dish && !params.has('table')) state.table = home(state.dish); lay(); frame(true); ui.sync(); await wait() },
   metrics: () => ({ backend, frames, ...drawn, slots: pantry.used, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
   /** GPU-bound redraws for measuring. Not used by the page itself. */
   async measure(n = 90) { const t = []; let last; for (let i = 0; i < n; i++) { await new Promise(requestAnimationFrame); const a = performance.now(); if (last) t.push(a - last); last = a; draw() } t.sort((a, b) => a - b); return { median: t[t.length >> 1], p95: t[Math.floor(t.length * .95)] } }
