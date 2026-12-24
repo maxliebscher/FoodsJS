@@ -1,7 +1,7 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, DoubleSide, Color, Vector3 } from 'three/webgpu'
 import {
-  Fn, attribute, varying, positionLocal, positionView, positionGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
-  int, ivec2, vec3, float, uniform, mix, clamp, max, abs, sign, dot, cross, normalize, length, fwidth, dFdx, dFdy, positionViewDirection
+  Fn, attribute, buffer, instanceIndex, varying, positionLocal, positionView, positionGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
+  int, ivec2, vec3, mat3, float, uniform, mix, clamp, max, abs, sign, dot, cross, normalize, length, fwidth, dFdx, dFdy, positionViewDirection
 } from 'three/tsl'
 import { cloudVolume, cellVolume } from './grain.js'
 import { skins, skinNames } from './skins.js'
@@ -32,6 +32,9 @@ function floats(data, w, h) {
   return t
 }
 
+/** Most copies one instanced mesh can hold and still wilt and rise: a uniform buffer of 16 KB, the smallest any device offers. */
+export const batchLimit = 256
+
 /**
  * One material for everything edible. Each part of a dish owns a slot in a
  * small float texture, so parts cook and spoil on their own while the whole
@@ -52,7 +55,7 @@ export function createPantry({ capacity = 1024 } = {}) {
   const material = new MeshStandardNodeMaterial({ side: DoubleSide })
   material.name = 'foods.body'
 
-  material.positionNode = Fn(() => {
+  material.positionNode = Fn(builder => {
     const id = int(food.x.add(.5)), s0 = textureLoad(slots, ivec2(0, id)), s1 = textureLoad(slots, ivec2(1, id)), s2 = textureLoad(slots, ivec2(2, id))
     const aff = textureLoad(skinRows, ivec2(6, int(food.y.add(.5)))).y
     // The part shrinks as one body, so bones and eyes stay where they belong.
@@ -61,7 +64,12 @@ export function createPantry({ capacity = 1024 } = {}) {
     const rise = mix(s2.x, float(1), clamp(s0.x, 0, 1))
     const flat = rel.mul(vec3(pull.mul(-.2).add(1), pull.mul(-.42).add(1).mul(rise), pull.mul(-.2).add(1)))
     const wrinkle = n.a.sub(.6).mul(.24).add(fine.a.sub(.5).mul(.1)).mul(wilt).mul(s1.w)
-    return s1.xyz.add(flat).add(normalLocal.mul(wrinkle))
+    const { isInstancedMesh, instanceMatrix } = builder.object
+    if (!isInstancedMesh) return s1.xyz.add(flat).add(normalLocal.mul(wrinkle))
+    // Three.js has already moved position and normal into the instance. The change of shape has to follow.
+    if (instanceMatrix.count > batchLimit) return positionLocal
+    const turn = mat3(buffer(instanceMatrix.array, 'mat4', instanceMatrix.count).element(instanceIndex))
+    return positionLocal.add(turn.mul(flat.sub(rel))).add(normalLocal.mul(wrinkle))
   })()
 
   // Plain expressions, no local variables: the node builder evaluates each

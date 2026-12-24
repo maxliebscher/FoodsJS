@@ -53,6 +53,16 @@ export class Mesher {
     this.stack.pop()
   }
   /**
+   * Everything drawn inside is cut off flat at `p`, on the side `dir` points to.
+   * The cut face takes `skin` and `tint`, a colour or fn(x, y, z) in metres of the dish.
+   */
+  cut(p, dir, { skin = 'crumb', tint = 0xe9d3a4, heat = .1 }, fn) {
+    const M = this.stack.at(-1), n = new Vector3(...dir).transformDirection(M), last = this.knife
+    this.knife = { p: new Vector3(...p).applyMatrix4(M), n, skin: skinIndex[skin], tint, heat }
+    fn(this)
+    this.knife = last
+  }
+  /**
    * The only primitive. f(u, v) returns a point and may add a fourth value,
    * the exposure to heat. `wrap` welds u. tint is a colour or fn(u, v, p).
    */
@@ -63,25 +73,36 @@ export class Mesher {
     const b = glass ? this.glass : this.body, cols = nu + 1, count = cols * (nv + 1), first = b.position.length / 3
     const p = new Float32Array(count * 3), n = new Float32Array(count * 3), M = this.stack.at(-1).elements, r = this.r
     const off = [r() * 9, r() * 9, r() * 9], g = Array.isArray(grain) ? grain : [grain, grain, grain], it = this.items[this.current]
-    const flatTint = typeof tint !== 'function' && rgb(tint)
-    let i = 0
+    const flatTint = typeof tint !== 'function' && rgb(tint), knife = this.knife, gone = knife && new Uint8Array(count), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]
+    let i = 0, kept = !knife
     for (let y = 0; y <= nv; y++) for (let x = 0; x <= nu; x++, i++) {
       const u = wrap && x === nu ? 0 : x / nu, v = y / nv, q = f(u, v), h = q[3] ?? (typeof heat === 'function' ? heat(u, v, q) : heat)
-      const X = M[0] * q[0] + M[4] * q[1] + M[8] * q[2] + M[12], Y = M[1] * q[0] + M[5] * q[1] + M[9] * q[2] + M[13], Z = M[2] * q[0] + M[6] * q[1] + M[10] * q[2] + M[14]
+      let X = M[0] * q[0] + M[4] * q[1] + M[8] * q[2] + M[12], Y = M[1] * q[0] + M[5] * q[1] + M[9] * q[2] + M[13], Z = M[2] * q[0] + M[6] * q[1] + M[10] * q[2] + M[14]
+      if (knife) {
+        const { p: a, n: d } = knife, over = (X - a.x) * d.x + (Y - a.y) * d.y + (Z - a.z) * d.z
+        if (over > 0) { X -= d.x * over; Y -= d.y * over; Z -= d.z * over; gone[i] = 1 } else kept = true
+      }
       p[i * 3] = X; p[i * 3 + 1] = Y; p[i * 3 + 2] = Z
       const c = flatTint || rgb(tint(u, v, q))
       b.position.push(X, Y, Z)
       b.local.push(q[0] * g[0] + off[0], q[1] * g[1] + off[1], q[2] * g[2] + off[2])
       b.food.push(this.current, skinIndex[skin], h)
       b.tint.push(clamp(c[0]) * 255, clamp(c[1]) * 255, clamp(c[2]) * 255, 255)
-      if (X < it.lo[0]) it.lo[0] = X; if (Y < it.lo[1]) it.lo[1] = Y; if (Z < it.lo[2]) it.lo[2] = Z
-      if (X > it.hi[0]) it.hi[0] = X; if (Y > it.hi[1]) it.hi[1] = Y; if (Z > it.hi[2]) it.hi[2] = Z
+      if (X < lo[0]) lo[0] = X; if (Y < lo[1]) lo[1] = Y; if (Z < lo[2]) lo[2] = Z
+      if (X > hi[0]) hi[0] = X; if (Y > hi[1]) hi[1] = Y; if (Z > hi[2]) hi[2] = Z
     }
+    // Pieces entirely behind the knife are taken away.
+    if (!kept) { for (const key of ['position', 'local', 'food']) b[key].length -= count * 3; b.tint.length -= count * 4; return }
+    for (let c = 0; c < 3; c++) { it.lo[c] = Math.min(it.lo[c], lo[c]); it.hi[c] = Math.max(it.hi[c], hi[c]) }
+    const face2 = knife && new Int32Array(count)
+    let caps = 0
     const face = (a, c, d) => {
       a *= 3; c *= 3; d *= 3
       const ux = p[c] - p[a], uy = p[c + 1] - p[a + 1], uz = p[c + 2] - p[a + 2], vx = p[d] - p[a], vy = p[d + 1] - p[a + 1], vz = p[d + 2] - p[a + 2]
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
       if (nx * nx + ny * ny + nz * nz < 1e-22) return
+      // The cut face has vertices of its own, so its edge stays sharp.
+      if (knife && gone[a / 3] && gone[c / 3] && gone[d / 3]) { for (const j of [a / 3, c / 3, d / 3]) b.index.push(first + count + (face2[j] ||= ++caps) - 1); return }
       for (const j of [a, c, d]) { n[j] += nx; n[j + 1] += ny; n[j + 2] += nz }
       b.index.push(first + a / 3, first + c / 3, first + d / 3)
     }
@@ -104,6 +125,15 @@ export class Mesher {
     for (let j = 0; j < count; j++) {
       const l = Math.hypot(n[j * 3], n[j * 3 + 1], n[j * 3 + 2]) || 1
       b.normal.push(n[j * 3] / l, n[j * 3 + 1] / l, n[j * 3 + 2] / l)
+    }
+    if (caps) {
+      const own = []
+      for (let j = 0; j < count; j++) if (face2[j]) own[face2[j] - 1] = j
+      for (const j of own) {
+        const [X, Y, Z] = p.subarray(j * 3, j * 3 + 3), c = rgb(typeof knife.tint === 'function' ? knife.tint(X, Y, Z) : knife.tint)
+        b.position.push(X, Y, Z); b.normal.push(knife.n.x, knife.n.y, knife.n.z); b.local.push(X + off[0], Y + off[1], Z + off[2])
+        b.food.push(this.current, knife.skin, knife.heat); b.tint.push(clamp(c[0]) * 255, clamp(c[1]) * 255, clamp(c[2]) * 255, 255)
+      }
     }
   }
 

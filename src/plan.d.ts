@@ -9,11 +9,13 @@ export interface FoodInfo {
   /** First plausible year, negative for BC. */
   from: number
   place: Region
-  /** Rough footprint in metres. */
+  /** Rough footprint in metres: the radius around the origin when just served. */
   size: number
   hot: boolean
   /** Height of the loop above the origin in metres, 0 for food that stands or lies. */
   hangs: number
+  /** `left` may go down to 0, which leaves the ware with traces of the meal. Otherwise it ends at 0.1. */
+  clears: boolean
   needs: Ingredient[]
 }
 export const kinds: readonly string[]

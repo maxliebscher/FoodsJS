@@ -26,7 +26,7 @@
 
 **[Bake a Roman loaf](https://maxliebscher.github.io/FoodsJS/?table=rome&dish=panis&mode=cook&method=bake&temp=215&minutes=5).** Pull the time slider and watch the dough take colour. Keep pulling if you want charcoal.
 
-FoodsJS puts **289 dishes on 46 tables**, from an Ice Age camp to dinner in orbit. Every loaf, fish and grain of rice is generated in code, so there are no models or image files to load. Your application owns the renderer, the camera and the clock.
+FoodsJS puts **335 dishes on 54 tables**, from an Ice Age camp to dinner in orbit. Every loaf, fish and grain of rice is generated in code, so there are no models or image files to load. Your application owns the renderer, the camera and the clock.
 
 ## The long table
 
@@ -84,6 +84,8 @@ The [year without a summer](https://maxliebscher.github.io/FoodsJS/?table=hunger
   <a href="https://maxliebscher.github.io/FoodsJS/?table=nightmarket"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/nightmarket.webp" width="32%" alt="Satay, banh mi, pho and tropical fruit at a night market"></a>
   <a href="https://maxliebscher.github.io/FoodsJS/?table=sweets&dish=blackforest"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/blackforest.webp" width="32%" alt="A Black Forest cake with one slice lifted out"></a>
 </p>
+
+One [ocean liner in 1912](https://maxliebscher.github.io/FoodsJS/?table=linerdinner) feeds everybody on the same day: oysters and squab in [first class](https://maxliebscher.github.io/FoodsJS/?table=linerdessert), a [cold buffet](https://maxliebscher.github.io/FoodsJS/?table=linerbuffet) at noon, curry and plum pudding in [second](https://maxliebscher.github.io/FoodsJS/?table=linersecond), roast beef and [stewed figs](https://maxliebscher.github.io/FoodsJS/?table=linertea) in [third](https://maxliebscher.github.io/FoodsJS/?table=linerthird), pea soup in the [crew mess](https://maxliebscher.github.io/FoodsJS/?table=linercrew) and scones in the [café](https://maxliebscher.github.io/FoodsJS/?table=linercafe). These plates can be [eaten half](https://maxliebscher.github.io/FoodsJS/?table=linerdinner&dish=lambmint&left=.5) or [cleared](https://maxliebscher.github.io/FoodsJS/?table=linerdinner&dish=lambmint&left=0).
 
 More places to sit: [Cuzco](https://maxliebscher.github.io/FoodsJS/?table=cuzco), a [ship of the line](https://maxliebscher.github.io/FoodsJS/?table=ship), [Topkapı](https://maxliebscher.github.io/FoodsJS/?table=topkapi), [Korea](https://maxliebscher.github.io/FoodsJS/?table=korea), [Saxony](https://maxliebscher.github.io/FoodsJS/?table=saxony), the [Arctic](https://maxliebscher.github.io/FoodsJS/?table=arctic), [Rio](https://maxliebscher.github.io/FoodsJS/?table=rio), the [pampas](https://maxliebscher.github.io/FoodsJS/?table=pampas), [Kerala](https://maxliebscher.github.io/FoodsJS/?table=kerala), [Beirut](https://maxliebscher.github.io/FoodsJS/?table=beirut), [West Africa](https://maxliebscher.github.io/FoodsJS/?table=westafrica), [street food today](https://maxliebscher.github.io/FoodsJS/?table=street) and the [space station](https://maxliebscher.github.io/FoodsJS/?table=orbit).
 

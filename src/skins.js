@@ -87,7 +87,9 @@ const rows = {
   marble:  { ...ware, alt: 0x6d7076, altAmt: .5, rough: .2, bump: .02, scale: 3 },
   laminate:{ ...ware, alt: 0xffffff, altAmt: .1, rough: .27, bump: .01, scale: 12 },
   paper:   { ...ware, alt: 0xb99b6c, altAmt: .06, rough: .9, bump: .05, scale: 9, trans: .1 },
-  plaster: { ...ware, alt: 0x8d8069, altAmt: .16, rough: .95, bump: .2, scale: 2.4, dots: 10 }
+  plaster: { ...ware, alt: 0x8d8069, altAmt: .16, rough: .95, bump: .2, scale: 2.4, dots: 10 },
+  // Worn silver plate: softer than solid silver, so it stays bright in a dark room.
+  plated:  { ...ware, alt: 0xa8a49a, altAmt: .16, rough: .27, metal: .72, bump: .03, scale: 14 }
 }
 export const skins = Object.freeze(Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, Object.freeze({ ...base, ...v })])))
 export const skinNames = Object.freeze(Object.keys(skins))

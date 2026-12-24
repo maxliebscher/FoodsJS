@@ -8,10 +8,12 @@ import americas from './world/americas.js'
 import edge from './world/edge.js'
 import larder from './world/larder.js'
 import bakery from './world/bakery.js'
+import liner from './world/liner.js'
 import { TAU, blend, clamp, mix, noise, shade } from './math.js'
 
 // One entry per dish. `from` is the first plausible year in Central Europe,
 // `needs` lists ingredients with a known arrival date (see plan.js).
+// `clears` marks dishes that can be eaten up: `left` may go down to 0.
 const D = {}
 const dish = (id, de, en, course, from, build, more = {}) => { D[id] = { id, de, en, course, from, build, size: .15, place: 'europe', ...more } }
 const rye = { skin: 'ryecrumb', tint: 0xa37a4c }, wheat = { skin: 'crumb', tint: 0xeedcb4 }
@@ -107,17 +109,17 @@ dish('lucanica', 'Lucanica, Räucherwurst', 'Lucanian smoked sausage', 'main', -
   m.item('lentils', 'cooked', () => m.at([0, 0, 0], () => m.heap(150, { r: .068, size: .0034, floor: () => b.y - .001, tall: .1 }, (i, p) => m.at([p.x, p.y, p.z], { rx: m.r.range(-.5, .5) }, () => m.ball([.0034, .0015, .0034], { skin: 'boiled', tint: m.r.pick([0x7d5a2c, 0x67481f, 0x8c6a38]), seg: 8, warp: 0 })))))
   m.item('herbs', 'leaf', () => m.at([.055, b.y + .006, .052], () => P.sprig(m, { s: 1.2 })))
 }, { size: .14, hot: true })
-dish('oysters', 'Austern', 'Oysters', 'starter', -300, m => {
+dish('oysters', 'Austern', 'Oysters', 'starter', -300, (m, { left }) => {
   const b = W.plate(m, .15, 'silver')
   m.item('salt', 'sweet', () => m.at([0, b.y, 0], () => P.mound(m, { r: .09, h: .01, skin: 'sugar', tint: 0xf2f1ec, lump: .3 })))
   spread(m, 7, .062, i => m.piece('oyster', 'fish', () => m.at([0, b.y + .008, 0], { rz: .16 }, () => {
     const s = m.r() * 90, O = a => 1 + .17 * Math.cos(a) + .09 * noise(Math.cos(a) * 2.4 + s, Math.sin(a) * 2.4, 0) + .035 * Math.sin(a * 13)
     m.sheet({ nu: 44, nv: 14, skin: 'bone', tint: (u, v) => v > .84 ? 0x55584f : blend(0xf1eee6, 0xaeb2ba, v), f: (u, v) => { const a = u * TAU, R = .034 * v * O(a); return [Math.cos(a) * R, .013 * v ** 2.4 + (v > .84 ? .0014 * Math.sin(a * 17) : 0), Math.sin(a) * R * .76] } })
     m.sheet({ nu: 44, nv: 6, skin: 'bone', tint: 0x6a6a5e, flip: true, f: (u, v) => { const a = u * TAU, R = .034 * v * O(a) * 1.01; return [Math.cos(a) * R, -.004 + .0168 * v ** 2, Math.sin(a) * R * .76] } })
-    m.at([-.002, .003, 0], () => m.ball([.02, .0055, .0145], { skin: 'jelly', warp: .22, freq: 2.8, seg: 30, tint: (u, v, p) => blend(0xc9bda2, 0x55524a, clamp((Math.hypot(p[0] / .02, p[2] / .0145) - .62) * 3)) }))
+    if (i < 7 * left) m.at([-.002, .003, 0], () => m.ball([.02, .0055, .0145], { skin: 'jelly', warp: .22, freq: 2.8, seg: 30, tint: (u, v, p) => blend(0xc9bda2, 0x55524a, clamp((Math.hypot(p[0] / .02, p[2] / .0145) - .62) * 3)) }))
   })))
   m.piece('lemon', 'fruit', () => m.at([0, b.y + .009, 0], () => P.citrusSlice(m, { r: .021, h: .012 })))
-}, { size: .16 })
+}, { size: .16, clears: true })
 // ---- Middle Ages ------------------------------------------------------------
 dish('sucklingpig', 'Spanferkel', 'Suckling pig', 'main', -500, m => {
   const b = W.board(m, .62, .32, 'wood', { h: .022 })
@@ -178,11 +180,12 @@ dish('gingerbread', 'Lebkuchen', 'Gingerbread', 'sweet', 1296, m => {
     })
   })
 }, { size: .125 })
-dish('applebowl', 'Äpfel und Birnen', 'Apples and pears', 'sweet', -500, m => {
+dish('applebowl', 'Äpfel und Birnen', 'Apples and pears', 'sweet', -500, (m, { left }) => {
   const b = W.bowl(m, .125, .06, 'wood', { foot: .55 })
   const at = [[-.05, .0, .016], [.02, .05, .014], [.045, -.018, .014], [-.02, -.05, .014], [.0, .004, .05], [-.06, .045, .046]]
-  at.forEach(([x, z, y], i) => m.piece('fruit', 'fruit', () => m.at([x, y, z], () => i % 3 === 1 ? P.pear(m, {}) : P.apple(m, { r: m.r.range(.03, .034), tint: m.r.pick([0xb3261c, 0x9e2b1a, 0xc0461e]), second: m.r.pick([0xd9b13d, 0xb8b54a]) }))))
-}, { size: .13 })
+  at.slice(0, Math.ceil(at.length * left)).forEach(([x, z, y], i) => m.piece('fruit', 'fruit', () => m.at([x, y, z], () => i % 3 === 1 ? P.pear(m, {}) : P.apple(m, { r: m.r.range(.03, .034), tint: m.r.pick([0xb3261c, 0x9e2b1a, 0xc0461e]), second: m.r.pick([0xd9b13d, 0xb8b54a]) }))))
+  m.item('stalks', 'fruit', () => { if (left < 1) for (let i = 0; i < 2; i++) m.at([.012 - i * .03, b.y + .001, .01 * i], { ry: i * 2 }, () => m.tube([[-.008, .002, 0], [0, .003, .001], [.009, .002, 0]], .0014, { skin: 'root', tint: 0x4b2e14, seg: 6 })) })
+}, { size: .13, clears: true })
 // ---- Lean years -------------------------------------------------------------
 dish('watersoup', 'Wassersuppe', 'Water soup', 'soup', 800, m => {
   const b = W.bowl(m, .085, .05, 'coarse'), f = b.fill(.62)
@@ -255,25 +258,26 @@ dish('roastgoose', 'Gänsebraten', 'Roast goose', 'main', 800, m => {
   for (let i = 0; i < 6; i++) m.piece('apple', 'fruit', () => { const a = i / 6 * TAU + .5; m.at([Math.cos(a) * .125, b.y + .005, Math.sin(a) * .115], () => P.apple(m, { r: .021, tint: 0x9a3c18, second: 0xc2882f, skin: 'skin' })) })
   m.item('herbs', 'leaf', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; m.at([Math.cos(a) * .13, b.y + .008, Math.sin(a) * .115], { ry: a * 2 }, () => P.sprig(m, { s: 1.8, tint: 0x4d6e2c })) } })
 }, { size: .22, hot: true })
-dish('consomme', 'Kraftbrühe mit Eierstich', 'Consommé royale', 'soup', 1800, m => {
-  const b = W.plate(m, .12, 'onion', { deep: .032 }), y = .021
-  m.item('soup', 'soup', () => P.fill(m, b.fill(y), { skin: 'broth', tint: 0x9a5c14 }))
-  m.item('royale', 'egg', () => { for (let i = 0; i < 12; i++) m.at([m.r.range(-.05, .05), y - .006, m.r.range(-.05, .05)], { ry: m.r() * 6 }, () => m.puck({ outline: t => { const q = (t * 4) % 1; return .0085 / Math.max(.72, Math.cos((q - .5) * TAU / 4)) }, h: .009, bevel: .12, seg: 16, top: { skin: 'white', tint: 0xf3dc88 }, side: { skin: 'white', tint: 0xecd074 } })) })
-  m.item('roots', 'cooked', () => { for (let i = 0; i < 10; i++) m.at([m.r.range(-.06, .06), y - .003, m.r.range(-.055, .055)], () => P.cube(m, .006, { skin: 'boiled', tint: 0xdc7a22 })) })
-  m.item('herbs', 'leaf', () => P.chopped(m, 40, { r: .08, y }))
-}, { size: .125, hot: true })
+dish('consomme', 'Kraftbrühe mit Eierstich', 'Consommé royale', 'soup', 1800, (m, { left }) => {
+  const b = W.plate(m, .12, 'onion', { deep: .032 }), y = mix(.0095, .021, left), n = k => Math.ceil(k * left)
+  m.item('soup', 'soup', () => left > 0 ? P.fill(m, b.fill(y), { skin: 'broth', tint: 0x9a5c14 }) : m.at([.008, b.y, .01], () => P.pool(m, { r: .026, h: .0007, skin: 'broth', tint: 0x9a5c14, lump: .6 })))
+  m.item('royale', 'egg', () => { for (let i = 0; i < n(12); i++) m.at([m.r.range(-.05, .05), y - .006, m.r.range(-.05, .05)], { ry: m.r() * 6 }, () => m.puck({ outline: t => { const q = (t * 4) % 1; return .0085 / Math.max(.72, Math.cos((q - .5) * TAU / 4)) }, h: .009, bevel: .12, seg: 16, top: { skin: 'white', tint: 0xf3dc88 }, side: { skin: 'white', tint: 0xecd074 } })) })
+  m.item('roots', 'cooked', () => { for (let i = 0; i < n(10); i++) m.at([m.r.range(-.06, .06), y - .003, m.r.range(-.055, .055)], () => P.cube(m, .006, { skin: 'boiled', tint: 0xdc7a22 })) })
+  m.item('herbs', 'leaf', () => P.chopped(m, n(40), { r: .08, y }))
+}, { size: .125, hot: true, clears: true })
 dish('gugelhupf', 'Gugelhupf', 'Gugelhupf', 'sweet', 1700, (m, { left }) => {
   const b = W.plate(m, .15, 'onion')
   m.item('cake', 'cake', () => m.at([0, b.y - .001, 0], { ry: 1 }, () => P.gugelhupf(m, { left: Math.min(left, .84) })))
 }, { size: .155, dust: { cake: .5 } })
-dish('winejelly', 'Weingelee', 'Wine jelly', 'sweet', 1700, m => {
+dish('winejelly', 'Weingelee', 'Wine jelly', 'sweet', 1700, (m, { left }) => {
   const b = W.plate(m, .105, 'porcelain')
   m.item('jelly', 'sweet', () => m.at([0, b.y, 0], () => {
-    m.sheet({ nu: 96, nv: 40, skin: 'jelly', flip: true, tint: (u, v) => blend(0x8e0f1e, 0xc42a30, v), f: (u, v) => { const a = u * TAU, t = Math.min(1, v * 1.35), R = v < .74 ? .054 * (1 - .3 * t) * (1 + .1 * Math.cos(a * 12) * (1 - .25 * t)) : .0378 * (1 + .075 * Math.cos(a * 12)) * (1 - (v - .74) / .26), y = v < .74 ? .062 * Math.sin(t * Math.PI / 2) ** .8 : .062 + .004 * Math.sin((v - .74) / .26 * Math.PI) - .006 * clamp((v - .9) / .1); return [Math.cos(a) * R, y, Math.sin(a) * R] } })
+    if (left > 0) P.jellymould(m, { left, tint: v => blend(0x8e0f1e, 0xc42a30, v) })
   }))
-  m.item('cream', 'dairy', () => { m.at([0, b.y + .056, 0], () => P.rosette(m, { r: .015, h: .018 })); spread(m, 8, .06, () => m.at([0, b.y + .001, 0], () => P.rosette(m, { r: .008, h: .009 }))) })
-  m.piece('cherry', 'berry', () => m.at([0, b.y + .068, 0], () => P.orb(m, .0078, { tint: 0x8c0a18 })))
-}, { size: .11 })
+  m.item('cream', 'dairy', () => { if (left >= 1) m.at([0, b.y + .056, 0], () => P.rosette(m, { r: .015, h: .018 })); spread(m, 8, .06, i => { if (i < 8 * left) m.at([0, b.y + .001, 0], () => P.rosette(m, { r: .008, h: .009 })) }) })
+  if (left >= 1) m.piece('cherry', 'berry', () => m.at([0, b.y + .068, 0], () => P.orb(m, .0078, { tint: 0x8c0a18 })))
+  m.item('traces', 'sweet', () => { if (left < 1) for (let i = 0; i < 3; i++) m.at([.02 - i * .022, b.y, .012 * i - .01], () => P.pool(m, { r: .008, h: .0007, skin: 'jelly', tint: 0x9a1420, lump: .7 })) })
+}, { size: .11, clears: true })
 dish('carp', 'Karpfen blau', 'Carp in blue', 'main', 1600, m => {
   const b = W.plate(m, .19, 'onion')
   m.item('fish', 'fish', () => m.at([0, b.y + .002, -.022], () => P.fish(m, { len: .29, tint: 0x4e7290, belly: 0xb8c6c8 })))
@@ -383,7 +387,7 @@ dish('potatosoup', 'Sächsische Kartoffelsuppe', 'Saxon potato soup', 'soup', 17
   m.item('roots', 'cooked', () => { for (let i = 0; i < 16; i++) m.at([m.r.range(-.05, .05), f.y - .003, m.r.range(-.05, .05)], { ry: i }, () => P.cube(m, .0072, { skin: 'boiled', tint: m.r.pick([0xe07a24, 0xf0dc98, 0xf0dc98]) })) })
   m.item('herbs', 'leaf', () => P.chopped(m, 60, { r: .058, y: f.y + .003, size: .0021 }))
 }, { size: .095, hot: true, needs: ['potato'] })
-dish('coffee', 'Kaffee im Zwiebelmuster', 'Coffee in Blue Onion china', 'drink', 1739, m => { W.cup(m, .042, .06, 'onion', { liquid: 0x1f0f07 }); }, { size: .08, hot: true, needs: ['coffee'] })
+dish('coffee', 'Kaffee im Zwiebelmuster', 'Coffee in Blue Onion china', 'drink', 1739, (m, { left }) => W.cup(m, .042, .06, 'onion', { liquid: 0x1f0f07, fill: left }), { size: .08, hot: true, needs: ['coffee'], clears: true })
 // ---- Palatinate -------------------------------------------------------------
 const saumagen = { skin: 'salami', heat: .1, tint: (u, v, p) => { const n = fleck(p, .009, 1), k = fleck(p, .0085, 5); return n > .3 ? 0xf0d98c : k > .34 ? 0xe08a34 : k < -.38 ? 0x7da04a : blend(0xc9806a, 0xdca28a, .5 + n) } }
 dish('pfalzplate', 'Pfälzer Teller', 'Palatinate platter', 'main', 1800, m => {
@@ -574,9 +578,9 @@ dish('winecup', 'Wein im Goldpokal', 'Wine in a gilt goblet', 'drink', 900, m =>
 dish('winejug', 'Weinkrug', 'Wine jug', 'drink', -500, m => W.jug(m, .058, .19, 'clay'), { size: .08 })
 dish('beer', 'Bier im Steinkrug', 'Beer in a stoneware mug', 'drink', 1400, m => W.mug(m), { size: .07 })
 dish('waterjug', 'Wasserkrug', 'Water jug', 'drink', -3000, m => W.jug(m, .052, .16, 'coarse'), { size: .075 })
-dish('riesling', 'Riesling im Römer', 'Riesling in a Römer glass', 'drink', 1650, m => W.wineglass(m, { look: 'roemer' }), { size: .042 })
-dish('redwine', 'Rotwein', 'Red wine', 'drink', 1700, m => W.wineglass(m, { liquid: 0x5e0b1c }), { size: .04 })
+dish('riesling', 'Riesling im Römer', 'Riesling in a Römer glass', 'drink', 1650, (m, { left }) => W.wineglass(m, { look: 'roemer', fill: left }), { size: .042, clears: true })
+dish('redwine', 'Rotwein', 'Red wine', 'drink', 1700, (m, { left }) => W.wineglass(m, { liquid: 0x5e0b1c, fill: left }), { size: .04, clears: true })
 
-for (const kitchen of [antiquity, orient, africa, asia, americas, edge, larder, bakery]) kitchen(D)
+for (const kitchen of [antiquity, orient, africa, asia, americas, edge, larder, bakery, liner]) kitchen(D)
 for (const d of Object.values(D)) Object.freeze(d)
 export const dishes = Object.freeze(D)

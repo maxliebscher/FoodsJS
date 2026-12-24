@@ -22,8 +22,8 @@ const known = kind => { if (!Object.hasOwn(dishes, kind)) throw new RangeError('
 
 /** What the catalogue knows about a dish. No geometry, no Three.js. */
 export function describeFood(kind) {
-  const { id, de, en, course, from, size, place, hot = false, hangs = 0, needs = [] } = known(kind)
-  return { kind: id, de, en, course, from, place, size, hot, hangs, needs: [...needs] }
+  const { id, de, en, course, from, size, place, hot = false, hangs = 0, clears = false, needs = [] } = known(kind)
+  return { kind: id, de, en, course, from, place, size, hot, hangs, clears, needs: [...needs] }
 }
 export function fitsYear(kind, year, region = known(kind).place) {
   const d = known(kind)
@@ -46,7 +46,9 @@ export function checkPlan(plan) {
   if (plan?.revision !== 1) throw new RangeError('Unsupported plan revision')
   known(plan.kind)
   if (!Number.isInteger(plan.seed) || plan.seed < 0 || plan.seed > 0xffffffff) throw new RangeError('seed must be an unsigned 32-bit integer')
-  if (!(plan.left >= .1 && plan.left <= 1)) throw new RangeError('left must be 0.1 to 1')
+  // Dishes that clear go down to an empty plate, everything else keeps a remainder.
+  const least = dishes[plan.kind].clears ? 0 : .1
+  if (!(plan.left >= least && plan.left <= 1)) throw new RangeError(`left must be ${least} to 1`)
   checkState(plan.state)
   return plan
 }
