@@ -1,5 +1,5 @@
 import { Color, DoubleSide, MeshDepthMaterial, MeshDistanceMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from 'three'
-import { createStore } from './store.js'
+import { createStore, checkColor, checkDirection, checkStrength } from './store.js'
 
 // The surface of pantry.js once more, written in GLSL for THREE.WebGLRenderer.
 // Both files read the same textures and follow the same steps in the same
@@ -181,6 +181,12 @@ export function createPantry({ capacity = 1024, renderer } = {}) {
     // Instance matrices are vertex data here, so one draw takes any number of copies.
     body, glass, depth, distance, batchLimit: Infinity,
     /** Direction towards the key light and its colour. Used only for light passing through food. */
-    setSun(direction, color = 0xffffff, strength = 1) { sun.value.copy(direction).normalize(); glow.value.set(color).multiplyScalar(strength) }
+    setSun(direction, color = 0xffffff, strength = 1) {
+      checkDirection(direction); checkColor(color); checkStrength(strength)
+      const { x, y, z } = direction, scale = Math.max(Math.abs(x), Math.abs(y), Math.abs(z))
+      if (scale && !Number.isFinite(x * x + y * y + z * z)) sun.value.set(x / scale, y / scale, z / scale).normalize()
+      else sun.value.copy(direction).normalize()
+      glow.value.set(color).multiplyScalar(strength)
+    }
   })
 }

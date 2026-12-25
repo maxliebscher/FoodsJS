@@ -1,6 +1,6 @@
 import { Color, DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, ShaderMaterial } from 'three'
 import { cloudVolume } from './grain.js'
-import { steamSeats } from './store.js'
+import { checkColor, checkStrength, steamSeats } from './store.js'
 
 const vertexShader = /* glsl */`
 attribute vec4 seat;
@@ -33,6 +33,8 @@ void main() {
 }`
 /** Steam for THREE.WebGLRenderer. Same interface as the one in steam.js. */
 export function createSteam(sources, { color = 0xffffff, strength = .16 } = {}) {
+  checkStrength(strength)
+  checkColor(color)
   const { count, seat } = steamSeats(sources), geometry = new PlaneGeometry(1, 1, 1, 10), cloud = cloudVolume(32)
   geometry.translate(0, .5, 0)
   geometry.setAttribute('seat', new InstancedBufferAttribute(seat, 4))
@@ -43,5 +45,5 @@ export function createSteam(sources, { color = 0xffffff, strength = .16 } = {}) 
   mesh.frustumCulled = false
   mesh.renderOrder = 5
   mesh.name = 'foods.steam'
-  return { mesh, get time() { return uniforms.time.value }, set time(t) { uniforms.time.value = t }, set strength(v) { uniforms.strength.value = v }, dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); cloud.dispose(); mesh.dispose() } }
+  return { mesh, get time() { return uniforms.time.value }, set time(t) { if (typeof t !== 'number' || !Number.isFinite(t) || !Number.isFinite(Math.fround(t))) throw new RangeError('time must fit the finite Float32 range'); uniforms.time.value = t }, set strength(v) { checkStrength(v); uniforms.strength.value = v }, dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); cloud.dispose(); mesh.dispose() } }
 }

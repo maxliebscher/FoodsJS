@@ -3,7 +3,7 @@ import {
   Fn, attribute, buffer, instanceIndex, varying, positionLocal, positionView, positionGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
   int, ivec2, vec3, mat3, float, uniform, mix, clamp, max, abs, sign, dot, cross, normalize, length, fwidth, dFdx, dFdy, positionViewDirection
 } from 'three/tsl'
-import { createStore } from './store.js'
+import { createStore, checkColor, checkDirection, checkStrength } from './store.js'
 import { createPantry as createWebGLPantry } from './webgl-pantry.js'
 
 // Works for descending and coincident edges, which the built-in leaves undefined.
@@ -155,6 +155,12 @@ export function createPantry({ capacity = 1024, renderer } = {}) {
   return Object.assign(store.pantry([material, glass]), {
     body: material, glass, batchLimit,
     /** Direction towards the key light and its colour. Used only for light passing through food. */
-    setSun(direction, color = 0xffffff, strength = 1) { sun.value.copy(direction).normalize(); glow.value.set(color).multiplyScalar(strength) }
+    setSun(direction, color = 0xffffff, strength = 1) {
+      checkDirection(direction); checkColor(color); checkStrength(strength)
+      const { x, y, z } = direction, scale = Math.max(Math.abs(x), Math.abs(y), Math.abs(z))
+      if (scale && !Number.isFinite(x * x + y * y + z * z)) sun.value.set(x / scale, y / scale, z / scale).normalize()
+      else sun.value.copy(direction).normalize()
+      glow.value.set(color).multiplyScalar(strength)
+    }
   })
 }

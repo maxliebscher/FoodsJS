@@ -24,6 +24,8 @@ function floats(data, w, h) {
 }
 /** Textures and slot bookkeeping. `owned` is disposed together with them. */
 export function createStore(capacity) {
+  const maxCapacity = 16_384
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > maxCapacity) throw new RangeError(`capacity must be an integer from 1 to ${maxCapacity}`)
   const W = 4, data = new Float32Array(capacity * W * 4), slots = floats(data, W, capacity)
   slots.name = 'foods.state'
   const skinRows = skinTable(), cloud = cloudVolume(), cells = cellVolume()
@@ -53,9 +55,36 @@ export function createStore(capacity) {
   }
 }
 
+export function checkStrength(strength) {
+  if (typeof strength !== 'number' || !Number.isFinite(strength) || strength < 0 || !Number.isFinite(Math.fround(strength))) throw new RangeError('strength must fit the finite non-negative Float32 range')
+}
+
+export function checkColor(color) {
+  if (typeof color === 'number' && (!Number.isInteger(color) || color < 0 || color > 0xffffff)) throw new RangeError('color must be a 24-bit integer from 0 to 16777215')
+}
+
+export function checkDirection(direction) {
+  for (const axis of ['x', 'y', 'z']) if (typeof direction?.[axis] !== 'number' || !Number.isFinite(direction[axis])) throw new RangeError(`${axis} must be a finite number`)
+}
+
 /** Three sheets of vapour over every source, as x, y, z and size. */
 export function steamSeats(sources) {
+  if (!Array.isArray(sources)) throw new TypeError('sources must be an array')
+  for (const source of sources) {
+    if (!source || source.position == null || source.position.length !== 3) throw new TypeError('Each steam source needs a three-number position')
+    for (const [axis, value] of ['x', 'y', 'z'].map((axis, i) => [axis, source.position[i]])) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${axis} must be a finite number`)
+    }
+    const size = source.size === undefined ? .1 : source.size
+    if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) throw new RangeError('size must be a finite number from 0')
+  }
   const count = sources.length * 3, seat = new Float32Array(count * 4)
-  sources.forEach(({ position: [x, y, z], size = .1 }, i) => { for (let k = 0; k < 3; k++) { const a = k * 2.1 + i; seat.set([x + Math.cos(a) * size * .3, y, z + Math.sin(a) * size * .3, size * (.8 + .25 * k)], (i * 3 + k) * 4) } })
+  sources.forEach(({ position: [x, y, z], size = .1 }, i) => {
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2.1 + i, values = [x + Math.cos(a) * size * .3, y, z + Math.sin(a) * size * .3, size * (.8 + .25 * k)]
+      if (values.some(value => !Number.isFinite(value) || !Number.isFinite(Math.fround(value)))) throw new RangeError('Steam source position and size must fit the finite Float32 range')
+      seat.set(values, (i * 3 + k) * 4)
+    }
+  })
   return { count, seat }
 }
