@@ -39,9 +39,14 @@ const stuff = {
 export const stuffs = Object.freeze(Object.fromEntries(Object.entries(stuff).map(([k, v]) => [k, Object.freeze({ rise: 1, ...v })])))
 export const freshState = Object.freeze({ cook: 1, brown: 0, mould: 0, wilt: 0, rot: 0, wet: 0, dust: 0 })
 const need = name => { if (!Object.hasOwn(stuffs, name)) throw new RangeError('Unknown foodstuff ' + name); return stuffs[name] }
+const finite = (name, value) => { if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be a finite number`) }
 
 /** Pace of decay relative to 20 °C. Stops in frost, collapses above 45 °C. */
-export const pace = temp => temp <= -12 ? 0 : Math.pow(2.5, (temp - 20) / 10) * smooth(-12, 3, temp) * (1 - smooth(42, 60, temp))
+export const pace = temp => {
+  finite('temp', temp)
+  if (temp <= -12 || temp >= 60) return 0
+  return Math.pow(2.5, (temp - 20) / 10) * smooth(-12, 3, temp) * (1 - smooth(42, 60, temp))
+}
 
 /**
  * Appearance after `days`. Absolute, so scrubbing backwards is free.
@@ -50,7 +55,10 @@ export const pace = temp => temp <= -12 ? 0 : Math.pow(2.5, (temp - 20) / 10) * 
 export function age(name, { days = 0, temp = 20, humidity = .55, covered = false } = {}) {
   const f = need(name)
   if (!(days >= 0) || !Number.isFinite(days)) throw new RangeError('days must be a finite number from 0')
-  const t = days * pace(temp), air = covered ? Math.max(.9, humidity) : clamp(humidity)
+  finite('temp', temp)
+  if (typeof humidity !== 'number' || Number.isNaN(humidity)) throw new RangeError('humidity must be a number clamped to 0 to 1')
+  if (typeof covered !== 'boolean') throw new TypeError('covered must be a boolean')
+  const t = days * pace(temp), air = covered ? Math.max(.9, clamp(humidity)) : clamp(humidity)
   const wilt = 1 - Math.exp(-t * f.dry * (1.25 - air) * 1.4)
   // Anything that dries out faster than spores settle is left as a husk.
   const moist = smooth(.15, .65, air) * (1 - .55 * wilt * smooth(.75, .4, air))
@@ -73,18 +81,30 @@ const ways = {
 export const methods = Object.freeze(Object.keys(ways))
 /** Core temperature, doneness and browning after `minutes` at `temp` °C. */
 export function cook(name, { method = 'bake', temp = 200, minutes = 0, start = 20, thickness } = {}) {
-  const f = need(name), way = ways[method]
+  const f = need(name), way = Object.hasOwn(ways, method) && ways[method]
   if (!way) throw new RangeError('Unknown method ' + method)
   if (!(minutes >= 0) || !Number.isFinite(minutes)) throw new RangeError('minutes must be a finite number from 0')
+  if (typeof temp !== 'number' || Number.isNaN(temp) || temp === -Infinity) throw new RangeError('temp must be a number greater than -Infinity')
+  finite('start', start)
+  if (thickness != null && (typeof thickness !== 'number' || !Number.isFinite(thickness) || thickness <= 0)) throw new RangeError('thickness must be a finite number greater than 0')
   const surface = Math.min(temp, way.limit), d = thickness ?? f.thick
   // First term of the slab solution, alpha = 1.4e-7 m²/s. Water pins the core at 100 °C.
   const tau = 4 * (d / 2) ** 2 / (Math.PI ** 2 * 1.4e-7) / way.enter / 60 + .4
   const core = Math.min(100, surface - (surface - start) * Math.exp(-minutes / tau))
-  const done = clamp((core - start) / (f.core - start))
+  const done = f.core === start ? (core >= f.core ? 1 : 0) : clamp((core - start) / (f.core - start))
   const crust = Math.max(0, minutes - tau * .12) * f.brown * way.dry * Math.exp((surface - 200) / 40) / 70
   const smoke = method === 'smoke' ? minutes / 900 * f.brown : 0
   const toast = crust + smoke
   return { core, cook: way.dry ? done * clamp(.35 + toast) : done, brown: Math.max(0, toast - 1), toast }
 }
 /** Fold a cooking result and an ageing result into one state for `setState`. */
-export const serve = (heat, time) => ({ ...freshState, ...(heat && { cook: heat.cook, brown: heat.brown }), ...time })
+export function serve(heat, time) {
+  const state = { ...freshState, ...(heat && { cook: heat.cook, brown: heat.brown }), ...time }
+  const limits = { cook: [0, 1], brown: [0, 3], mould: [0, 1], wilt: [0, 1], rot: [0, 1], wet: [0, 1], dust: [0, 1] }
+  for (const [key, range] of Object.entries(limits)) {
+    const value = state[key]
+    if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${key} must be a finite number`)
+    if (value < range[0] || (key !== 'brown' && value > range[1])) throw new RangeError(key === 'brown' ? 'brown must be 0 or greater' : `${key} must be ${range[0]} to ${range[1]}`)
+  }
+  return state
+}

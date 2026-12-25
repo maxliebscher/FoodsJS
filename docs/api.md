@@ -6,15 +6,17 @@ Units are metres, days, minutes and degrees Celsius. Invalid input throws.
 
 Pass `renderer` if it is a plain `THREE.WebGLRenderer`, see [WebGLRenderer](#webglrenderer). Material, noise volumes and part states shared by all dishes. `capacity` is the number of parts in the scene. The included tables need 12 to 96.
 
+`capacity` must be an integer from 1 to 16,384. Each part uses 16 Float32 values in the shared state store.
+
 | Member | |
 |---|---|
-| `setSun(direction, color, strength)` | Key light for translucency. Does not create a light |
+| `setSun(direction, color, strength)` | Sets the key light for translucency without creating a light. Direction must be finite, numeric colors are 24-bit integers, and `strength` must fit finite non-negative Float32. |
 | `used`, `capacity` | Parts in use and available |
 | `dispose()` | Call after all dishes are disposed |
 
 ## `planFood(kind, { seed, left, state })`
 
-A plain JSON object, safe to store or send. `left` is the share still on the plate, .1 to 1, for dishes that can be cut. Where `describeFood(kind).clears` is true it goes down to 0: an empty plate with traces and the used knife and fork, a glass with the last sip. `kinds` lists all dishes, `describeFood(kind)` returns names, course, earliest year and size, `fitsYear(kind, year, region)` checks for anachronisms. Without a region it uses the home of the dish. `regions` lists the seven regions, `arrivals` the first year of travelling ingredients in each.
+A plain JSON object, safe to store or send. `seed` is an unsigned 32-bit integer. `left` is the share still on the plate, .1 to 1, for dishes that can be cut. Where `describeFood(kind).clears` is true it goes down to 0: an empty plate with traces and the used knife and fork, a glass with the last sip. `kinds` lists all dishes, `describeFood(kind)` returns names, course, earliest year and size, `fitsYear(kind, year, region)` checks for anachronisms. `year` must be finite. Without a region, `fitsYear` uses the home of the dish. `regions` lists the seven regions, `arrivals` the first year of travelling ingredients in each.
 
 ## `buildFood(plan, { pantry, lod = 'near', shadows = true })`
 
@@ -31,6 +33,8 @@ A plain JSON object, safe to store or send. `left` is the share still on the pla
 | `lod`, `setLod(level)` | The level `group` shows: `near`, `mid` or `far` |
 | `instantiate([{ id, matrix }], { lod })` | Copies of this dish for a banquet, one draw call per 256, or a single one with `WebGLRenderer`. They share its state, so `cook` and `age` change every copy. Without `lod` they take the level of the dish |
 | `dispose()` | Frees geometry and slots |
+
+Ageing takes finite, non-negative `days` and finite `temp`. It clamps `humidity` to 0–1 and rejects `NaN`. Cooking takes finite, non-negative `minutes`, finite `start`, and a finite positive `thickness` when supplied. It caps `temp` at the selected method's surface limit.
 
 `instantiate` returns `{ group, ids, lod, idAt(mesh, index), setMatrix(id, matrix), dispose() }`. `idAt(hit.object, hit.instanceId)` names the copy a raycast hit. Dispose batches before the dish they came from.
 
@@ -126,9 +130,9 @@ plate = place('lambmint', seat, .5)        // half eaten, knife and fork on the 
 
 `left` is part of the geometry, so a new state is a new dish. Build the three states of a course once and show one of them if many guests eat at the same time. `kinds.filter(kind => describeFood(kind).clears)` lists everything that can be emptied, and `place`, `from` and `course` in the same record narrow it down.
 
-## `createSteam([{ position, size }])`
+## `createSteam([{ position, size }], { strength = .16 })`
 
-One draw for all sources. Add `mesh` to the scene and set `time` in seconds yourself.
+One draw for all sources. Sizes must be non-negative. Positions must fit in finite Float32 coordinates after the offsets are applied. Numeric colors are 24-bit integers and strength is a finite non-negative Float32 value. Add `mesh` to the scene and set finite Float32 `time` in seconds yourself.
 
 ## Stores that lie, stand or hang
 

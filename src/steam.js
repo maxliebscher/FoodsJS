@@ -1,11 +1,13 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedMesh, MeshBasicNodeMaterial, PlaneGeometry, Matrix4 } from 'three/webgpu'
 import { attribute, cameraPosition, float, modelWorldMatrix, positionGeometry, texture3D, uniform, uv, vec3, vec4, mix, smoothstep, cross, normalize } from 'three/tsl'
 import { cloudVolume } from './grain.js'
-import { steamSeats } from './store.js'
+import { checkColor, checkStrength, steamSeats } from './store.js'
 import { createSteam as createWebGLSteam } from './webgl-steam.js'
 
 /** Thin vapour over hot dishes. One draw for all sources. The host sets `time` in seconds. */
 export function createSteam(sources, { color = 0xffffff, strength = .16, renderer } = {}) {
+  checkStrength(strength)
+  checkColor(color)
   if (renderer?.isWebGLRenderer) return createWebGLSteam(sources, { color, strength })
   const { count: n, seat } = steamSeats(sources), geometry = new PlaneGeometry(1, 1, 1, 10), cloud = cloudVolume(32)
   geometry.translate(0, .5, 0)
@@ -24,5 +26,5 @@ export function createSteam(sources, { color = 0xffffff, strength = .16, rendere
   mesh.frustumCulled = false
   mesh.renderOrder = 5
   mesh.name = 'foods.steam'
-  return { mesh, get time() { return time.value }, set time(t) { time.value = t }, set strength(v) { power.value = v }, dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); cloud.dispose(); mesh.dispose() } }
+  return { mesh, get time() { return time.value }, set time(t) { if (typeof t !== 'number' || !Number.isFinite(t) || !Number.isFinite(Math.fround(t))) throw new RangeError('time must fit the finite Float32 range'); time.value = t }, set strength(v) { checkStrength(v); power.value = v }, dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); cloud.dispose(); mesh.dispose() } }
 }

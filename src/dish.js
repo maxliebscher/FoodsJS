@@ -80,7 +80,12 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
     setState(state, part) { live(); checkState(state); for (const p of select(part)) put(p, state); return dish },
     getState(part) { return { ...select(part)[0].state } },
     /** Let it stand. Absolute days since serving, so time can run backwards. */
-    age(options, part) { live(); for (const p of select(part)) put(p, ageOf(p.stuff, { ...options, days: options.days * p.luck })); return dish },
+    age(options, part) {
+      live(); const o = options ?? {}, days = o.days
+      if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) throw new RangeError('days must be a finite number from 0')
+      for (const p of select(part)) put(p, ageOf(p.stuff, { ...o, days: days * p.luck }))
+      return dish
+    },
     /** Cook from raw. Returns the least finished part. */
     cook(options, part) {
       live()

@@ -28,6 +28,7 @@ export function describeFood(kind) {
 export function fitsYear(kind, year, region = known(kind).place) {
   const d = known(kind)
   if (!regions.includes(region)) throw new RangeError('Unknown region ' + region)
+  if (typeof year !== 'number' || !Number.isFinite(year)) throw new RangeError('year must be a finite number')
   return year >= d.from && (d.needs ?? []).every(n => year >= arrivals[n][region])
 }
 export function planFood(kind, { seed = hash(kind), left = 1, state = {} } = {}) {
@@ -48,7 +49,7 @@ export function checkPlan(plan) {
   if (!Number.isInteger(plan.seed) || plan.seed < 0 || plan.seed > 0xffffffff) throw new RangeError('seed must be an unsigned 32-bit integer')
   // Dishes that clear go down to an empty plate, everything else keeps a remainder.
   const least = dishes[plan.kind].clears ? 0 : .1
-  if (!(plan.left >= least && plan.left <= 1)) throw new RangeError(`left must be ${least} to 1`)
+  if (typeof plan.left !== 'number' || !Number.isFinite(plan.left) || !(plan.left >= least && plan.left <= 1)) throw new RangeError(`left must be a finite number from ${least} to 1`)
   checkState(plan.state)
   return plan
 }
