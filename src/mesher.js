@@ -1,4 +1,4 @@
-import { Matrix4, Vector3, Euler, BufferGeometry, BufferAttribute } from 'three/webgpu'
+import { Matrix4, Vector3, Euler, BufferGeometry, BufferAttribute } from 'three'
 import { TAU, clamp, mix, noise, rgb, stream } from './math.js'
 import { skinIndex } from './skins.js'
 
@@ -299,18 +299,17 @@ export class Mesher {
   }
   geometry(bankName, slots) {
     const b = this[bankName]
-    if (!b.position.length) return null
-    const g = new BufferGeometry(), food = new Float32Array(b.food)
-    for (let i = 0; i < food.length; i += 3) food[i] = slots[food[i]]
-    g.setAttribute('position', new BufferAttribute(new Float32Array(b.position), 3))
-    g.setAttribute('normal', new BufferAttribute(new Float32Array(b.normal), 3))
-    g.setAttribute('local', new BufferAttribute(new Float32Array(b.local), 3))
-    g.setAttribute('food', new BufferAttribute(food, 3))
-    g.setAttribute('tint', new BufferAttribute(new Uint8Array(b.tint.map(Math.round)), 4, true))
-    g.setIndex(new BufferAttribute(new Uint32Array(b.index), 1))
-    g.computeBoundingBox(); g.computeBoundingSphere()
-    return g
+    return b.position.length ? toGeometry({ ...b, food: b.food.map((v, i) => i % 3 ? v : slots[v]) }) : null
   }
+}
+/** Flat lists to a geometry. Colours are bytes. */
+export function toGeometry(b) {
+  const g = new BufferGeometry()
+  for (const name of ['position', 'normal', 'local', 'food']) g.setAttribute(name, new BufferAttribute(new Float32Array(b[name]), 3))
+  g.setAttribute('tint', new BufferAttribute(new Uint8Array(b.tint.map(Math.round)), 4, true))
+  g.setIndex(new BufferAttribute(new Uint32Array(b.index), 1))
+  g.computeBoundingBox(); g.computeBoundingSphere()
+  return g
 }
 const bank = () => ({ position: [], normal: [], local: [], food: [], tint: [], index: [] })
 function each(H, N, span, cell, x, z, r, fn) {

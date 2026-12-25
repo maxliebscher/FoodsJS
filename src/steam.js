@@ -1,12 +1,14 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedMesh, MeshBasicNodeMaterial, PlaneGeometry, Matrix4 } from 'three/webgpu'
 import { attribute, cameraPosition, float, modelWorldMatrix, positionGeometry, texture3D, uniform, uv, vec3, vec4, mix, smoothstep, cross, normalize } from 'three/tsl'
 import { cloudVolume } from './grain.js'
+import { steamSeats } from './store.js'
+import { createSteam as createWebGLSteam } from './webgl-steam.js'
 
 /** Thin vapour over hot dishes. One draw for all sources. The host sets `time` in seconds. */
-export function createSteam(sources, { color = 0xffffff, strength = .16 } = {}) {
-  const n = sources.length * 3, seat = new Float32Array(n * 4), geometry = new PlaneGeometry(1, 1, 1, 10), cloud = cloudVolume(32)
+export function createSteam(sources, { color = 0xffffff, strength = .16, renderer } = {}) {
+  if (renderer?.isWebGLRenderer) return createWebGLSteam(sources, { color, strength })
+  const { count: n, seat } = steamSeats(sources), geometry = new PlaneGeometry(1, 1, 1, 10), cloud = cloudVolume(32)
   geometry.translate(0, .5, 0)
-  sources.forEach(({ position: [x, y, z], size = .1 }, i) => { for (let k = 0; k < 3; k++) { const a = k * 2.1 + i; seat.set([x + Math.cos(a) * size * .3, y, z + Math.sin(a) * size * .3, size * (.8 + .25 * k)], (i * 3 + k) * 4) } })
   geometry.setAttribute('seat', new InstancedBufferAttribute(seat, 4))
   const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide, color })
   const time = uniform(0), power = uniform(strength), s = attribute('seat', 'vec4'), h = positionGeometry.y

@@ -31,6 +31,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./webgl": {
+      "types": "./src/webgl.d.ts",
+      "default": "./src/webgl.js"
+    },
     "./plan": {
       "types": "./src/plan.d.ts",
       "default": "./src/plan.js"

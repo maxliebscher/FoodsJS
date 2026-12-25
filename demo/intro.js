@@ -1,4 +1,4 @@
-import { Vector3 } from 'three/webgpu'
+import { Vector3 } from 'three'
 
 /* The two o of "FoodsJS" are a pan and a pot, and what is in them cooks as far as the table is built.
    Then the camera stands straight above the table, so far away that two real plates lie exactly inside the two o.

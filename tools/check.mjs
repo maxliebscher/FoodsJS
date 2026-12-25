@@ -1,9 +1,9 @@
-// node tools/check.mjs [gpu]   Leak, idle and frame-time check against a running server (LAB_URL).
+// node tools/check.mjs [gpu|gl]   Leak, idle and frame-time check against a running server (LAB_URL).
 import { inspect } from './chromium.mjs'
-const native = process.argv.includes('gpu'), url = process.env.LAB_URL || 'http://127.0.0.1:4310/'
+const mode = ['gpu', 'gl'].find(m => process.argv.includes(m)), url = process.env.LAB_URL || 'http://127.0.0.1:4310/'
 const { browser, page, errors } = await inspect({ width: 1500, height: 950, gpu: true })
 try {
-  await page.goto(`${url}?table=pfalz&clean${native ? '&gpu' : ''}`)
+  await page.goto(`${url}?table=pfalz&clean${mode ? '&' + mode : ''}`)
   await page.waitForSelector('body[data-ready=true]', { timeout: 60000, state: 'attached' })
   const r = await page.evaluate(async () => {
     const lab = window.foodsLab, probe = document.createElement('canvas').getContext('webgl2'), ext = probe.getExtension('WEBGL_debug_renderer_info')

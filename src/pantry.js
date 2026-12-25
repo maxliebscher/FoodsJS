@@ -1,11 +1,10 @@
-import { DataTexture, FloatType, NearestFilter, RGBAFormat, MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, DoubleSide, Color, Vector3 } from 'three/webgpu'
+import { MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, DoubleSide, Color, Vector3 } from 'three/webgpu'
 import {
   Fn, attribute, buffer, instanceIndex, varying, positionLocal, positionView, positionGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
   int, ivec2, vec3, mat3, float, uniform, mix, clamp, max, abs, sign, dot, cross, normalize, length, fwidth, dFdx, dFdy, positionViewDirection
 } from 'three/tsl'
-import { cloudVolume, cellVolume } from './grain.js'
-import { skins, skinNames } from './skins.js'
-import { rgb } from './math.js'
+import { createStore } from './store.js'
+import { createPantry as createWebGLPantry } from './webgl-pantry.js'
 
 // Works for descending and coincident edges, which the built-in leaves undefined.
 const ramp = (a, b, x) => {
@@ -14,24 +13,6 @@ const ramp = (a, b, x) => {
 }
 const linear = c => c.mul(c.mul(c.mul(.305306011).add(.682171111)).add(.012522878))
 
-function skinTable() {
-  const W = 7, data = new Float32Array(skinNames.length * W * 4)
-  skinNames.forEach((name, row) => {
-    const s = skins[name]
-    data.set([
-      ...rgb(s.alt), s.altAmt, ...rgb(s.speck), s.speckAmt, ...rgb(s.raw), s.rawAmt, ...rgb(s.rot), s.powder,
-      s.rough, s.metal, s.bump, s.scale, s.dots, s.trans, s.pit, s.airy, s.mould, s.wilt, s.char, 0
-    ], row * W * 4)
-  })
-  return floats(data, W, skinNames.length)
-}
-function floats(data, w, h) {
-  const t = new DataTexture(data, w, h, RGBAFormat, FloatType)
-  t.minFilter = t.magFilter = NearestFilter
-  t.needsUpdate = true
-  return t
-}
-
 /** Most copies one instanced mesh can hold and still wilt and rise: a uniform buffer of 16 KB, the smallest any device offers. */
 export const batchLimit = 256
 
@@ -39,14 +20,13 @@ export const batchLimit = 256
  * One material for everything edible. Each part of a dish owns a slot in a
  * small float texture, so parts cook and spoil on their own while the whole
  * dish remains a single draw call.
+ *
+ * `renderer` is only needed for THREE.WebGLRenderer, which gets the same surface in GLSL.
  */
-export function createPantry({ capacity = 1024 } = {}) {
-  const W = 4, data = new Float32Array(capacity * W * 4), slots = floats(data, W, capacity)
-  slots.name = 'foods.state'
-  const skinRows = skinTable(), cloud = cloudVolume(), cells = cellVolume()
-  const free = Array.from({ length: capacity }, (_, i) => capacity - 1 - i)
+export function createPantry({ capacity = 1024, renderer } = {}) {
+  if (renderer?.isWebGLRenderer) return createWebGLPantry({ capacity, renderer })
+  const store = createStore(capacity), { slots, skinRows, cloud, cells } = store
   const sun = uniform(new Vector3(.4, .8, .4).normalize()), glow = uniform(new Color(1, 1, 1))
-  let disposed = false
 
   const food = attribute('food', 'vec3'), local = attribute('local', 'vec3')
   const row = varying(food.x), kind = varying(food.y), heat = varying(food.z), q = varying(local)
@@ -172,24 +152,9 @@ export function createPantry({ capacity = 1024 } = {}) {
   const facing = abs(dot(normalView, positionViewDirection)).oneMinus()
   glass.opacityNode = mix(float(.1), float(.78), facing.pow(2.6)).add(heat.mul(.42))
 
-  function write(slot, texel, values) { data.set(values, (slot * W + texel) * 4); slots.needsUpdate = true }
-  return {
-    body: material, glass, capacity,
-    get used() { return capacity - free.length },
-    allocate() {
-      if (disposed) throw new Error('Pantry is disposed')
-      if (!free.length) throw new RangeError(`Pantry is full. Create it with a capacity above ${capacity}`)
-      return free.pop()
-    },
-    release(slot) { free.push(slot) },
-    pivot: (slot, x, y, z, reach, shrink = 0) => { write(slot, 1, [x, y, z, reach]); write(slot, 3, [shrink, 0, 0, 0]) },
-    state: (slot, s) => { write(slot, 0, [s.cook, s.brown, s.mould, s.wilt]); write(slot, 2, [s.rise, s.wet, s.dust, s.rot]) },
+  return Object.assign(store.pantry([material, glass]), {
+    body: material, glass, batchLimit,
     /** Direction towards the key light and its colour. Used only for light passing through food. */
-    setSun(direction, color = 0xffffff, strength = 1) { sun.value.copy(direction).normalize(); glow.value.set(color).multiplyScalar(strength) },
-    dispose() {
-      if (disposed) return
-      disposed = true
-      for (const x of [material, glass, slots, skinRows, cloud, cells]) x.dispose()
-    }
-  }
+    setSun(direction, color = 0xffffff, strength = 1) { sun.value.copy(direction).normalize(); glow.value.set(color).multiplyScalar(strength) }
+  })
 }
