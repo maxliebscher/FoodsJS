@@ -37,7 +37,14 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
   const slots = m.items.map(() => pantry.allocate()), group = new Group(), meshes = []
   // Lighter levels are cut from the near mesh on first use. A dish that shows a light one does not keep the heavy one.
   const shapes = {}
-  const shape = (level, from) => shapes[level] ??= level === 'near' ? from ?? near(draft(recipe, plan), slots) : lighter(from ?? shapes.near ?? near(draft(recipe, plan), slots), level)
+  const disposeShape = s => { s?.body?.dispose(); s?.glass?.dispose() }
+  const shape = (level, from) => {
+    if (shapes[level]) return shapes[level]
+    if (level === 'near') return (shapes.near = from ?? near(draft(recipe, plan), slots))
+    const source = from ?? shapes.near ?? near(draft(recipe, plan), slots)
+    try { return (shapes[level] = lighter(source, level)) }
+    finally { if (source !== shapes.near) disposeShape(source) }
+  }
   shape(lod, near(m, slots))
   for (const name of ['body', 'glass']) {
     const geometry = shapes[lod][name]
@@ -118,8 +125,9 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
       let gone = false
       return {
         group: batch, ids, lod: level,
-        idAt: (mesh, index) => all.includes(mesh) ? ids[mesh.userData.from + index] : undefined,
+        idAt: (mesh, index) => all.includes(mesh) && Number.isInteger(index) && index >= 0 && index < mesh.count ? ids[mesh.userData.from + index] : undefined,
         setMatrix(id, value) {
+          if (gone) throw new Error('Batch is disposed')
           const place = at.get(id)
           if (!place) throw new RangeError(`No copy named ${id}`)
           for (const c of place[0]) { c.setMatrixAt(place[1], matrix.fromArray(value.elements ?? value)); c.instanceMatrix.needsUpdate = true; c.boundingSphere = null }

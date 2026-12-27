@@ -36,6 +36,7 @@ export function planFood(kind, { seed = hash(kind), left = 1, state = {} } = {})
 }
 const limits = { cook: [0, 1], brown: [0, 3], mould: [0, 1], wilt: [0, 1], rot: [0, 1], wet: [0, 1], dust: [0, 1] }
 export function checkState(state) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) throw new TypeError('state must be an object')
   for (const [key, value] of Object.entries(state)) {
     const l = Object.hasOwn(limits, key) && limits[key]
     if (!l) throw new RangeError('Unknown state ' + key)

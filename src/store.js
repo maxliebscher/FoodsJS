@@ -29,7 +29,7 @@ export function createStore(capacity) {
   const W = 4, data = new Float32Array(capacity * W * 4), slots = floats(data, W, capacity)
   slots.name = 'foods.state'
   const skinRows = skinTable(), cloud = cloudVolume(), cells = cellVolume()
-  const free = Array.from({ length: capacity }, (_, i) => capacity - 1 - i)
+  const free = Array.from({ length: capacity }, (_, i) => capacity - 1 - i), active = new Set()
   let disposed = false
   const write = (slot, texel, values) => { data.set(values, (slot * W + texel) * 4); slots.needsUpdate = true }
   return {
@@ -37,13 +37,15 @@ export function createStore(capacity) {
     /** The members every pantry has. */
     pantry: owned => ({
       capacity,
-      get used() { return capacity - free.length },
+      get used() { return active.size },
       allocate() {
         if (disposed) throw new Error('Pantry is disposed')
         if (!free.length) throw new RangeError(`Pantry is full. Create it with a capacity above ${capacity}`)
-        return free.pop()
+        const slot = free.pop()
+        active.add(slot)
+        return slot
       },
-      release(slot) { free.push(slot) },
+      release(slot) { if (active.delete(slot)) free.push(slot) },
       pivot: (slot, x, y, z, reach, shrink = 0) => { write(slot, 1, [x, y, z, reach]); write(slot, 3, [shrink, 0, 0, 0]) },
       state: (slot, s) => { write(slot, 0, [s.cook, s.brown, s.mould, s.wilt]); write(slot, 2, [s.rise, s.wet, s.dust, s.rot]) },
       dispose() {

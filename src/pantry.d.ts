@@ -30,5 +30,6 @@ export interface WebGLPantry extends AnyPantry {
   readonly depth: MeshDepthMaterial
   readonly distance: MeshDistanceMaterial
 }
+export const batchLimit: number
 export function createPantry(options: PantryOptions & { renderer: WebGLRenderer }): WebGLPantry
 export function createPantry(options?: PantryOptions): Pantry
