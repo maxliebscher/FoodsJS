@@ -2,6 +2,17 @@
 <p align="center">Food from 34,000 years of history for <strong>Three.js</strong> · WebGPU &amp; WebGL&nbsp;2</p>
 
 <p align="center">
+  <a href="https://github.com/maxliebscher/FoodsJS/stargazers"><img src="https://img.shields.io/github/stars/maxliebscher/FoodsJS?style=flat-square&amp;labelColor=1e2433&amp;color=d9ae74" alt="GitHub stars"></a>
+  <a href="https://github.com/maxliebscher/FoodsJS/releases"><img src="https://img.shields.io/github/package-json/v/maxliebscher/FoodsJS?style=flat-square&amp;labelColor=1e2433&amp;color=434b63&amp;label=version" alt="Version"></a>
+  <a href="https://github.com/maxliebscher/FoodsJS/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-434b63?style=flat-square&amp;labelColor=1e2433" alt="License MIT"></a>
+  <a href="https://github.com/maxliebscher/FoodsJS/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/maxliebscher/FoodsJS/ci.yml?style=flat-square&amp;labelColor=1e2433&amp;branch=main&amp;label=build" alt="Build status"></a>
+  <a href="https://threejs.org"><img src="https://img.shields.io/badge/three.js-r185%E2%80%93r188-434b63?style=flat-square&amp;labelColor=1e2433&amp;logo=threedotjs" alt="three.js r185 to r188"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/"><img src="https://img.shields.io/badge/WebGL%202%20%2B%20WebGPU-434b63?style=flat-square&amp;labelColor=1e2433" alt="WebGL 2 and WebGPU"></a>
+  <a href="https://maxliebscher.github.io/FoodsJS/"><img src="https://img.shields.io/badge/live-demo-434b63?style=flat-square&amp;labelColor=1e2433" alt="Live demo"></a>
+  <a href="https://github.com/sponsors/maxliebscher"><img src="https://img.shields.io/badge/%E2%99%A5-sponsor-d9ae74?style=flat-square&amp;labelColor=1e2433" alt="Sponsor"></a>
+</p>
+
+<p align="center">
   <a href="https://maxliebscher.github.io/FoodsJS/"><img src="https://raw.githubusercontent.com/maxliebscher/FoodsJS/main/docs/media/open-lab.svg" width="328" alt="Open the live lab"></a>
 </p>
 
