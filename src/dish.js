@@ -32,7 +32,9 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
   checkPlan(plan)
   if (!pantry?.allocate) throw new TypeError('buildFood needs a pantry from createPantry()')
   checkLevel(lod)
-  const recipe = dishes[plan.kind], m = draft(recipe, plan)
+  // Levels built later must match the slots handed out now, whatever happens to the plan in between.
+  const made = { seed: plan.seed, left: plan.left }
+  const recipe = dishes[plan.kind], m = draft(recipe, made), items = m.items
   if (pantry.capacity - pantry.used < m.items.length) throw new RangeError(`Pantry is full. ${plan.kind} needs ${m.items.length} slots`)
   const slots = m.items.map(() => pantry.allocate()), group = new Group(), meshes = []
   // Lighter levels are cut from the near mesh on first use. A dish that shows a light one does not keep the heavy one.
@@ -40,8 +42,8 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
   const disposeShape = s => { s?.body?.dispose(); s?.glass?.dispose() }
   const shape = (level, from) => {
     if (shapes[level]) return shapes[level]
-    if (level === 'near') return (shapes.near = from ?? near(draft(recipe, plan), slots))
-    const source = from ?? shapes.near ?? near(draft(recipe, plan), slots)
+    if (level === 'near') return (shapes.near = from ?? near(draft(recipe, made), slots))
+    const source = from ?? shapes.near ?? near(draft(recipe, made), slots)
     try { return (shapes[level] = lighter(source, level)) }
     finally { if (source !== shapes.near) disposeShape(source) }
   }
@@ -70,13 +72,14 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
     return { name: it.name, stuff: it.stuff, slot: slots[i], luck: .75 + .5 * (hash(plan.seed + it.name + i) / 4294967296), state: { ...freshState, rise: f.rise, dust: recipe.dust?.[it.name] ?? 0 } }
   })
   // What the dish covers on the table, ware included.
-  const lo = [0, 1, 2].map(c => Math.min(...m.items.map(i => i.lo[c]))), hi = [0, 1, 2].map(c => Math.max(...m.items.map(i => i.hi[c])))
+  const lo = [0, 1, 2].map(c => Math.min(...items.map(i => i.lo[c]))), hi = [0, 1, 2].map(c => Math.max(...items.map(i => i.hi[c])))
   const footprint = Object.freeze({ minX: lo[0], maxX: hi[0], minZ: lo[2], maxZ: hi[2], height: hi[1] })
   const names = [...new Set(parts.filter(p => p.stuff !== 'ware').map(p => p.name))]
   let disposed = false
   const live = () => { if (disposed) throw new Error('Dish is disposed') }
   const select = name => { if (name !== undefined && !names.includes(name)) throw new RangeError(`${plan.kind} has no part ${name}`); return parts.filter(p => p.stuff !== 'ware' && (name === undefined || p.name === name)) }
-  const put = (p, s) => { Object.assign(p.state, s); pantry.state(p.slot, p.state) }
+  // Fire has no upper end, the state does: brown saturates at 3.
+  const put = (p, s) => { Object.assign(p.state, s); p.state.brown = Math.min(3, p.state.brown); pantry.state(p.slot, p.state) }
   const dish = {
     plan, group, footprint, parts: names, slots: slots.length,
     get lod() { return lod },
@@ -84,8 +87,16 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
     /** Shows another level in `group`. Batches keep theirs. */
     setLod(level) { live(); checkLevel(level); const s = shape(level); lod = level; for (const x of meshes) x.geometry = s[x.name.split('.').at(-1)]; return dish },
     /** Absolute values, for the whole dish or one named part. */
-    setState(state, part) { live(); checkState(state); for (const p of select(part)) put(p, state); return dish },
-    getState(part) { return { ...select(part)[0].state } },
+    setState(state, part) {
+      live()
+      // What getState() and serve() hand out goes straight back in: rise belongs to the dough, and put() caps the browning.
+      if (state && typeof state === 'object' && !Array.isArray(state)) { const { rise, ...rest } = state; state = rest }
+      checkState(Number.isFinite(state?.brown) && state.brown > 3 ? { ...state, brown: 3 } : state)
+      for (const p of select(part)) put(p, state)
+      return dish
+    },
+    /** A dish of ware alone has nothing that changes and reads as fresh. */
+    getState(part) { return { ...(select(part)[0]?.state ?? { ...freshState, rise: stuffs.ware.rise }) } },
     /** Let it stand. Absolute days since serving, so time can run backwards. */
     age(options, part) {
       live(); const o = options ?? {}, days = o.days
@@ -97,6 +108,8 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
     cook(options, part) {
       live()
       const done = select(part).map(p => { const h = cookOf(p.stuff, options); put(p, { cook: h.cook, brown: h.brown }); return { part: p.name, ...h } })
+      // Ware alone is never raw. The kitchen still checks the options and warms it.
+      if (!done.length) return { part: '', ...cookOf('ware', options), cook: 1 }
       return done.reduce((a, b) => b.cook < a.cook ? b : a)
     },
     /**
@@ -130,7 +143,7 @@ export function buildFood(plan, { pantry, detail = 'near', lod = detail, shadows
           if (gone) throw new Error('Batch is disposed')
           const place = at.get(id)
           if (!place) throw new RangeError(`No copy named ${id}`)
-          for (const c of place[0]) { c.setMatrixAt(place[1], matrix.fromArray(value.elements ?? value)); c.instanceMatrix.needsUpdate = true; c.boundingSphere = null }
+          for (const c of place[0]) { c.setMatrixAt(place[1], matrix.fromArray(value.elements ?? value)); c.instanceMatrix.needsUpdate = true; c.boundingSphere = c.boundingBox = null }
         },
         dispose() { if (gone) return; gone = true; batch.removeFromParent(); for (const c of all) c.dispose() }
       }

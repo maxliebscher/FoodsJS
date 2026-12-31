@@ -52,6 +52,11 @@ export class Mesher {
     fn(this)
     this.stack.pop()
   }
+  /** Takes a point of the dish back into the current frame, for the tint of a cut face. */
+  local() {
+    const back = this.stack.at(-1).clone().invert(), p = new Vector3()
+    return (x, y, z) => p.set(x, y, z).applyMatrix4(back)
+  }
   /**
    * Everything drawn inside is cut off flat at `p`, on the side `dir` points to.
    * The cut face takes `skin` and `tint`, a colour or fn(x, y, z) in metres of the dish.

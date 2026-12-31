@@ -207,7 +207,7 @@ export default function liner(D) {
       for (let i = 0; i < 40; i++) for (const e of [-1, 1]) m.at([(i / 39 - .5) * L * .95, h * .97, e * w * .455], () => m.ball([.0034, .0052, .0058], { skin: 'pastry', tint: 0xc07c34, seg: 11, shape: q => { q[2] += q[1] * .3 * e; return q } }))
       for (let i = 0; i < 6; i++) for (const e of [-1, 1]) m.at([-L * .36 + i * L * .145, h, 0], { ry: e * 1.0 }, () => m.leaf({ skin: 'pastry', tint: 0xa8662a, len: .031, wid: .0095, curl: .1, fold: .25 }))
     }
-    m.item('pie', 'pie', () => { if (left > 0) m.at([-.03, y, -.008], { ry: -.3 }, () => m.cut([L * (k - .5), 0, 0], [1, 0, 0], { skin: 'mince', tint: inside }, body)) })
+    m.item('pie', 'pie', () => { if (left > 0) m.at([-.03, y, -.008], { ry: -.3 }, () => { const own = m.local(); m.cut([L * (k - .5), 0, 0], [1, 0, 0], { skin: 'mince', tint: (x, Y, z) => inside(x, Y, own(x, Y, z).z) }, body) }) })
     if (left > 0) m.piece('slice', 'pie', () => m.at([.122, y + .0005, .018], { ry: -.42, rz: .02 }, () => m.puck({ outline: t => { const a = t * TAU, q = (x, e) => Math.sign(x) * Math.abs(x) ** e; return [q(Math.cos(a), .2) * h / 2 - h / 2 * .96, q(Math.sin(a), .2) * w / 2] }, h: .011, bevel: .08, seg: 80, inner: 28, top: { skin: 'mince', heat: .1, tint: (u, v, p) => inside(0, y - p[0] + .0015, p[2]) }, side: { skin: 'pastry', tint: 0xa8662a } })))
     parsley(m, .03, y + .002, .078, 1.2); parsley(m, -.128, y + .003, .022, 1.2)
     crumbs(m, left, 60, { r: .075, y, tint: 0xc98a44, skin: 'pastry', stuff: 'pie', size: .0022 })
@@ -224,10 +224,12 @@ export default function liner(D) {
     const b = W.platter(m, .4, .26, 'plated'), y = b.y, a = .118, c = .078, h = .062
     const R = q => { const k = q[0] / a; q[2] *= 1 - .3 * Math.max(0, k) ** 1.5 + .04 * k; q[1] *= 1 - .34 * Math.max(0, k) ** 1.6; return q }
     const x1 = a * (left * 1.55 - 1)
-    m.item('ham', 'cured', () => { if (left > 0) m.at([-.014, y + .05, -.006], { ry: Math.PI - .32 }, () => m.cut([-x1, 0, 0], [-1, 0, 0], { skin: 'meat', tint: (x, Y, z) => { const e = Math.hypot((Y - y - .05) / h, (z + .006) * 1.05 / c); return e > .97 ? 0x8a4c20 : e > .84 ? 0xf3dcc4 : Math.hypot((Y - y - .036) / .011, z / .012) < 1 ? (Math.hypot(Y - y - .036, z) < .006 ? 0xd8b89a : 0xefe2cc) : blend(0xcf7468, 0xe4a08e, clamp(.4 + noise(Y * 50, z * 50, 4) * 1.4)) } }, () => {
+    // The cut face in the frame of the ham: how much of the full section is left where the knife went through.
+    const at = -x1 / a, core = Math.sqrt(Math.max(0, 1 - at * at)), tall = h * core * (1 - .34 * Math.max(0, at) ** 1.6), wide = c * core * (1 - .3 * Math.max(0, at) ** 1.5 + .04 * at)
+    m.item('ham', 'cured', () => { if (left > 0) m.at([-.014, y + .05, -.006], { ry: Math.PI - .32 }, () => { const own = m.local(); m.cut([-x1, 0, 0], [-1, 0, 0], { skin: 'meat', tint: (x, Y, z) => { const q = own(x, Y, z), e = Math.hypot(q.y / tall, q.z / wide); return e > .97 ? 0x8a4c20 : e > .84 ? 0xf3dcc4 : Math.hypot((q.y + .014) / .011, (q.z + .006) / .012) < 1 ? (Math.hypot(q.y + .014, q.z + .006) < .006 ? 0xd8b89a : 0xefe2cc) : blend(0xcf7468, 0xe4a08e, clamp(.4 + noise(q.y * 50, q.z * 50, 4) * 1.4)) } }, () => {
       m.ball([a, h, c], { skin: 'skin', warp: .03, seg: 80, foot: .2, tint: (u, v, p) => { const g = t => Math.abs(((t / .021 + 90) % 1) - .5); return p[1] > .004 ? blend(0xb06a28, 0x6a3510, smooth(.4, .5, Math.max(g(p[0] + p[2]), g(p[0] - p[2])))) : 0x9a5a28 }, shape: R })
       for (let i = -8; i <= 8; i++) for (let j = -7; j <= 7; j++) { const x = (i + j) * .0105, z = (i - j) * .0105, k = x / a, w = c * (1 - .3 * Math.max(0, k) ** 1.5 + .04 * k), q = 1 - (x / a) ** 2 - (z / w) ** 2; if (q > .14) m.at([x, h * Math.sqrt(q) * (1 - .34 * Math.max(0, k) ** 1.6), z], () => m.ball([.0015, .0022, .0015], { skin: 'choco', tint: 0x2a150a, seg: 7, warp: .2 })) }
-    })) })
+    }) }) })
     // The shank wears a paper frill.
     m.item('bone', 'cured', () => m.at([-.109, y + .03, -.037], { ry: Math.PI - .32 }, () => { if (left > 0) m.tube([[-.01, .008, 0], [.024, .006, 0], [.05, .004, 0]], v => .017 - .006 * v, { skin: 'skin', tint: 0x9a5a28, seg: 16 }); else m.at([.062, -.026, 0], { rz: .03 }, () => bone(m, .1, .009)) }))
     ware(m, () => { if (left > 0) m.at([-.135, y + .034, -.046], { ry: Math.PI - .32 }, () => { for (let i = 0; i < 26; i++) { const t = i / 26 * TAU; m.tube([[-.004, Math.sin(t) * .0125, Math.cos(t) * .0125], [.014, Math.sin(t) * .017, Math.cos(t) * .017], [.026, Math.sin(t) * .013, Math.cos(t) * .013]], .0016, { skin: 'paper', tint: 0xfaf6ec, seg: 5, steps: 3, squash: .5 }) } m.tube([[-.012, 0, 0], [.004, 0, 0]], .0135, { skin: 'paper', tint: 0xfaf6ec, seg: 20 }) }) })

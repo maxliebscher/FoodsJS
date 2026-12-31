@@ -136,7 +136,7 @@ const bodySurface = /* glsl */`#include <normal_fragment_maps>
   metalnessFactor = phys.y;
   // Wrapped light minus the light the standard model already accounts for.
   float lit = dot( facing, foodSun );
-  totalEmissiveRadiance = col * foodGlow * more.y * ( 1. - burnt ) * ( 1. - fuzz ) * ( clamp( ( lit + .7 ) / 1.7, 0., 1. ) - clamp( lit, 0., 1. ) * .5 ) * vPaint.a;
+  totalEmissiveRadiance = col * foodGlow * more.y * ( 1. - burnt ) * ( 1. - fuzz ) * ( clamp( ( lit + .7 ) / 1.7, 0., 1. ) - clamp( lit, 0., 1. ) ) * .5 * vPaint.a;
 }`
 const bodyShade = /* glsl */`{
   float ambientOcclusion = vPaint.a;
@@ -146,7 +146,7 @@ const bodyShade = /* glsl */`{
 const glassSurface = /* glsl */`#include <normal_fragment_maps>
 // Clear glass shows its edges and highlights, not a milky body. Heat marks coloured glass and pale wine.
 diffuseColor.rgb = foodLinear( vPaint.rgb ) * mix( .22, 1., clamp( ( vFood.z - .15 ) * 3., 0., 1. ) );
-diffuseColor.a = mix( .1, .78, pow( 1. - abs( dot( normal, normalize( vViewPosition ) ) ), 2.6 ) ) + vFood.z * .42;`
+diffuseColor.a = mix( .1, .78, pow( max( 0., 1. - abs( dot( normal, normalize( vViewPosition ) ) ) ), 2.6 ) ) + vFood.z * .42;`
 
 const swap = (source, chunk, text) => {
   if (!source.includes(chunk)) throw new Error(`FoodsJS does not know this version of Three.js: ${chunk} is missing`)
