@@ -6,7 +6,17 @@ const straw = 0xd2ab5c, twine = { skin: 'linen', tint: 0x9c8258 }
 const sub = (a, b) => a.map((v, i) => v - b[i])
 const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l) }
 /** Soft things flatten where they meet the ground. */
-const rest = (m, fn, y = .0006) => { const p = m.body.position, i0 = p.length; fn(); for (let i = i0 + 1; i < p.length; i += 3) if (p[i] < y) p[i] = y + (y - p[i]) * .02 }
+const rest = (m, fn, y = .0006) => {
+  const { position: p, food } = m.body, i0 = p.length, lifted = new Set()
+  fn()
+  for (let i = i0 + 1; i < p.length; i += 3) if (p[i] < y) { p[i] = y + (y - p[i]) * .02; lifted.add(food[i - 1]) }
+  // A part wilts towards its lowest point, which has moved up with the flattened side.
+  for (const part of lifted) {
+    let low = Infinity
+    for (let i = 1; i < p.length; i += 3) if (food[i - 1] === part && p[i] < low) low = p[i]
+    m.items[part].lo[1] = low
+  }
+}
 /** Three strands along a path. */
 const plait = (m, path, { w = .011, n = 5, r = .0082, tint = 0xcdb27c } = {}) => {
   const Q = curve(path, 40)

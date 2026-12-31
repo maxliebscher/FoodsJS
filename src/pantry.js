@@ -1,6 +1,6 @@
 import { MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, DoubleSide, Color, Vector3 } from 'three/webgpu'
 import {
-  Fn, attribute, buffer, instanceIndex, varying, positionLocal, positionView, positionGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
+  Fn, attribute, buffer, instanceIndex, varying, positionLocal, positionView, positionGeometry, normalGeometry, normalLocal, normalView, normalWorld, texture3D, textureLoad,
   int, ivec2, vec3, mat3, float, uniform, mix, clamp, max, abs, sign, dot, cross, normalize, length, fwidth, dFdx, dFdy, positionViewDirection
 } from 'three/tsl'
 import { createStore, checkColor, checkDirection, checkStrength } from './store.js'
@@ -15,6 +15,8 @@ const linear = c => c.mul(c.mul(c.mul(.305306011).add(.682171111)).add(.01252287
 
 /** Most copies one instanced mesh can hold and still wilt and rise: a uniform buffer of 16 KB, the smallest any device offers. */
 export const batchLimit = 256
+// WebGPU promises textures this tall and no taller, unless an application asks its device for more.
+const stateRows = 8192
 
 /**
  * One material for everything edible. Each part of a dish owns a slot in a
@@ -25,7 +27,13 @@ export const batchLimit = 256
  */
 export function createPantry({ capacity = 1024, renderer } = {}) {
   if (renderer?.isWebGLRenderer) return createWebGLPantry({ capacity, renderer })
-  const store = createStore(capacity), { slots, skinRows, cloud, cells } = store
+  const store = createStore(capacity, stateRows), { slots, skinRows, cloud, cells } = store
+  // Beyond that many slots the state continues in a second column of four texels.
+  const stateOf = (texel, id) => {
+    if (capacity <= stateRows) return textureLoad(slots, ivec2(texel, id))
+    const column = id.div(int(stateRows))
+    return textureLoad(slots, ivec2(column.mul(4).add(texel), id.sub(column.mul(stateRows))))
+  }
   const sun = uniform(new Vector3(.4, .8, .4).normalize()), glow = uniform(new Color(1, 1, 1))
 
   const food = attribute('food', 'vec3'), local = attribute('local', 'vec3')
@@ -36,10 +44,10 @@ export function createPantry({ capacity = 1024, renderer } = {}) {
   material.name = 'foods.body'
 
   material.positionNode = Fn(builder => {
-    const id = int(food.x.add(.5)), s0 = textureLoad(slots, ivec2(0, id)), s1 = textureLoad(slots, ivec2(1, id)), s2 = textureLoad(slots, ivec2(2, id))
+    const id = int(food.x.add(.5)), s0 = stateOf(0, id), s1 = stateOf(1, id), s2 = stateOf(2, id)
     const aff = textureLoad(skinRows, ivec2(6, int(food.y.add(.5)))).y
     // The part shrinks as one body, so bones and eyes stay where they belong.
-    const wilt = s0.w.mul(aff), pull = s0.w.mul(textureLoad(slots, ivec2(3, id)).x), n = texture3D(cloud, local.mul(22)).level(0), fine = texture3D(cloud, local.mul(60)).level(0)
+    const wilt = s0.w.mul(aff), pull = s0.w.mul(stateOf(3, id).x), n = texture3D(cloud, local.mul(22)).level(0), fine = texture3D(cloud, local.mul(60)).level(0)
     const rel = positionGeometry.sub(s1.xyz)
     const rise = mix(s2.x, float(1), clamp(s0.x, 0, 1))
     const flat = rel.mul(vec3(pull.mul(-.2).add(1), pull.mul(-.42).add(1).mul(rise), pull.mul(-.2).add(1)))
@@ -49,13 +57,13 @@ export function createPantry({ capacity = 1024, renderer } = {}) {
     // Three.js has already moved position and normal into the instance. The change of shape has to follow.
     if (instanceMatrix.count > batchLimit) return positionLocal
     const turn = mat3(buffer(instanceMatrix.array, 'mat4', instanceMatrix.count).element(instanceIndex))
-    return positionLocal.add(turn.mul(flat.sub(rel))).add(normalLocal.mul(wrinkle))
+    return positionLocal.add(turn.mul(flat.sub(rel).add(normalGeometry.mul(wrinkle))))
   })()
 
   // Plain expressions, no local variables: the node builder evaluates each
   // shared term once and feeds colour, normal and roughness from it.
   const id = int(row.add(.5)), k = int(kind.add(.5))
-  const s0 = textureLoad(slots, ivec2(0, id)), s2 = textureLoad(slots, ivec2(2, id))
+  const s0 = stateOf(0, id), s2 = stateOf(2, id)
   const R = i => textureLoad(skinRows, ivec2(i, k))
   const alt = R(0), speck = R(1), raw = R(2), rot = R(3), phys = R(4), more = R(5), time = R(6)
   const cook = s0.x, brown = s0.y, mould = s0.z.mul(time.x), wilt = s0.w.mul(time.y), wet = s2.y, dust = s2.z, decay = s2.w.mul(time.x)
@@ -147,9 +155,11 @@ export function createPantry({ capacity = 1024, renderer } = {}) {
 
   const glass = new MeshPhysicalNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false, roughness: .04, metalness: 0 })
   glass.name = 'foods.glass'
+  // Body and glass of one part change shape together.
+  glass.positionNode = material.positionNode
   // Clear glass shows its edges and highlights, not a milky body. Heat marks coloured glass and pale wine.
   glass.colorNode = linear(tint.rgb).mul(mix(float(.22), float(1), clamp(heat.sub(.15).mul(3), 0, 1)))
-  const facing = abs(dot(normalView, positionViewDirection)).oneMinus()
+  const facing = abs(dot(normalView, positionViewDirection)).oneMinus().max(0)
   glass.opacityNode = mix(float(.1), float(.78), facing.pow(2.6)).add(heat.mul(.42))
 
   return Object.assign(store.pantry([material, glass]), {

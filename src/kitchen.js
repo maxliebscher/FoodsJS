@@ -58,7 +58,8 @@ export function age(name, { days = 0, temp = 20, humidity = .55, covered = false
   finite('temp', temp)
   if (typeof humidity !== 'number' || Number.isNaN(humidity)) throw new RangeError('humidity must be a number clamped to 0 to 1')
   if (typeof covered !== 'boolean') throw new TypeError('covered must be a boolean')
-  const t = days * pace(temp), air = covered ? Math.max(.9, clamp(humidity)) : clamp(humidity)
+  // Capped, because Infinity times a rate of zero is not a number.
+  const t = Math.min(days * pace(temp), Number.MAX_VALUE), air = covered ? Math.max(.9, clamp(humidity)) : clamp(humidity)
   const wilt = 1 - Math.exp(-t * f.dry * (1.25 - air) * 1.4)
   // Anything that dries out faster than spores settle is left as a husk.
   const moist = smooth(.15, .65, air) * (1 - .55 * wilt * smooth(.75, .4, air))
@@ -91,7 +92,8 @@ export function cook(name, { method = 'bake', temp = 200, minutes = 0, start = 2
   // First term of the slab solution, alpha = 1.4e-7 m²/s. Water pins the core at 100 °C.
   const tau = 4 * (d / 2) ** 2 / (Math.PI ** 2 * 1.4e-7) / way.enter / 60 + .4
   const core = Math.min(100, surface - (surface - start) * Math.exp(-minutes / tau))
-  const done = f.core === start ? (core >= f.core ? 1 : 0) : clamp((core - start) / (f.core - start))
+  // Food that goes in hotter than its done temperature is done as soon as it has spent any time there.
+  const done = start > f.core ? (minutes > 0 ? 1 : 0) : start === f.core ? (core >= f.core ? 1 : 0) : clamp((core - start) / (f.core - start))
   const crust = Math.max(0, minutes - tau * .12) * f.brown * way.dry * Math.exp((surface - 200) / 40) / 70
   const smoke = method === 'smoke' ? minutes / 900 * f.brown : 0
   const toast = crust + smoke

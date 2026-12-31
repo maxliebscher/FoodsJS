@@ -147,7 +147,7 @@ Install the release next to Three.js:
 npm install three@0.185.1 https://github.com/maxliebscher/FoodsJS/releases/download/v0.3.0/foodsjs-0.3.0.tgz
 ```
 
-Three.js r185 to r187 is supported. The library ships as ES modules with TypeScript declarations.
+Three.js r185 to r188 is supported. The library ships as ES modules with TypeScript declarations.
 
 In your own scene:
 

@@ -23,15 +23,17 @@ function floats(data, w, h) {
   return t
 }
 /** Textures and slot bookkeeping. `owned` is disposed together with them. */
-export function createStore(capacity) {
+export function createStore(capacity, rows = Infinity) {
   const maxCapacity = 16_384
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > maxCapacity) throw new RangeError(`capacity must be an integer from 1 to ${maxCapacity}`)
-  const W = 4, data = new Float32Array(capacity * W * 4), slots = floats(data, W, capacity)
+  // Four texels per slot. More slots than `rows` wrap into further columns.
+  const W = 4, height = Math.min(capacity, rows), columns = Math.ceil(capacity / height)
+  const data = new Float32Array(height * columns * W * 4), slots = floats(data, W * columns, height)
   slots.name = 'foods.state'
   const skinRows = skinTable(), cloud = cloudVolume(), cells = cellVolume()
   const free = Array.from({ length: capacity }, (_, i) => capacity - 1 - i), active = new Set()
   let disposed = false
-  const write = (slot, texel, values) => { data.set(values, (slot * W + texel) * 4); slots.needsUpdate = true }
+  const write = (slot, texel, values) => { data.set(values, (((slot % height) * columns + Math.floor(slot / height)) * W + texel) * 4); slots.needsUpdate = true }
   return {
     slots, skinRows, cloud, cells,
     /** The members every pantry has. */
