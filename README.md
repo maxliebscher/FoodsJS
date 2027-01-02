@@ -141,10 +141,10 @@ A farmhouse loaf, braided onions, herbs, a sheaf of wheat, loose grain and hazel
 
 ## Quick start
 
-Install the release next to Three.js:
+Install FoodsJS next to Three.js:
 
 ```sh
-npm install three@0.185.1 https://github.com/maxliebscher/FoodsJS/releases/download/v0.3.0/foodsjs-0.3.0.tgz
+npm install foodsjs three
 ```
 
 Three.js r185 to r188 is supported. The library ships as ES modules with TypeScript declarations.

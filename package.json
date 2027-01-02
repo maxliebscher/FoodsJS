@@ -1,6 +1,6 @@
 {
   "name": "foodsjs",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Procedural food for Three.js on WebGPU and WebGL 2. Cook it, serve it, let it go mouldy. Historic tables from the Ice Age to orbit.",
   "license": "MIT",
   "author": "maxliebscher",
@@ -71,5 +71,8 @@
     "playwright": "1.62.1",
     "three": "0.185.1",
     "vite": "8.2.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
